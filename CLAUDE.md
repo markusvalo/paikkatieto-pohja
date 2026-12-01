@@ -75,3 +75,7 @@ Tontista (~10 m, millimetritarkkuus) koko Suomeen (~1 200 km) ja joskus Eurooppa
 
 Kysy ennen kuin valitset koordinaattijärjestelmää, yhdistät eri lisenssien aineistoja tai
 julkaiset mitään, mikä saattaa sisältää henkilötietoja.
+
+## Komentojen tuloste (rtk)
+
+@.claude/RTK.md
