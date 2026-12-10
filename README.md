@@ -9,9 +9,10 @@ tarvitaan vain QGIS ja selain.
 Pilvi (Codespaces / Claude Code)           GitHub Actions                Työkone
 ──────────────────────────────            ───────────────────           ─────────────────
 agentti kirjoittaa koodin,      ──push──▶  CI: testit + linttaus
-testit, tyylit, skriptit                  julkaisu (ajastettu):
-                                           haku → tarkistus → vienti  ──▶ R2 / Pages
-                                           → PMTiles                       │
+testit, tyylit, skriptit                  Julkaisu (ajastettu):
+                                           haku → tarkistus → tuotteet
+                                           → Vienti (versiot)        ──▶ bucket (R2) / Pages
+                                           → Tarkista bucket              │
                                                                            ├──▶ QGIS 3.44 (URL)
                                                                            ├──▶ Power BI (CSV)
                                                                            └──▶ selain (MapLibre)
@@ -28,7 +29,7 @@ testit, tyylit, skriptit                  julkaisu (ajastettu):
 5. **Tarkista lähteet** tiedostosta `config/lahteet.yaml`: esimerkkien URL-osoitteet ja
    tasonimet on tarkistettava ennen ensimmäistä ajoa.
 6. **Salaisuudet** (*Settings → Secrets and variables → Actions*): `MML_API_KEY` ja
-   tarvittaessa R2-tunnukset (ks. `.github/workflows/julkaisu.yml`).
+   tarvittaessa bucketin tunnukset ja muuttuja `R2_BUCKET`, ks. [Ajot](#ajot).
 7. Aja esimerkkiputki: `pixi run esimerkki`.
 
 ## Rakenne
@@ -110,9 +111,60 @@ alueen sisällä toisin kuin keskipiste.
 
 ## Verkkokartta
 
-`pixi run pmtiles` tuottaa tiedoston `data/products/tiilet.pmtiles`. Vie se ja
-`web/index.html` samaan R2-bucketiin tai GitHub Pagesiin ja avaa
+`pixi run pmtiles` tuottaa tiedoston `data/products/tiilet.pmtiles`, ja *Julkaisu* lähettää sen bucketiin
+(`tiilet/`), jos tunnukset on asetettu. Vie `web/index.html` samaan bucketiin tai GitHub Pagesiin ja avaa
 `index.html?pmtiles=<url>&nimi=Rakennukset&lahde=Helsingin+kaupunki`.
+
+## Ajot
+
+Pilvijulkaisu on kuvattu [ADR 0005](docs/adr/0005-pilvijulkaisu.md):ssä, ja sen asetukset ovat tiedostossa
+`config/julkaisu.yaml` (tuotteiden etuliite, arkiston säilytysaika, tuotteiden nimet ja lähteet).
+
+| Työnkulku | Käynnistyy | Tekee |
+|---|---|---|
+| *Julkaisu* (`julkaisu.yml`) | maanantaisin ja käsin | putket → artefakti `tuotteet-<n>` (`<etuliite>_<tuote>.gpkg` ja `.txt`-raportti), PMTiles |
+| *Vienti* (`vienti-esimerkki.yml` → `vienti.yml`) | onnistuneen Julkaisun jälkeen tai käsin ajon ID:llä | versio bucketiin: `arkisto/`, `uusin/`, `versiot.json`, `katalogi.json`; muuttumaton tuote ohitetaan |
+| *Tarkista bucket* (`tarkistus-esimerkki.yml` → `tarkistus.yml`) | Viennin jälkeen, maanantaisin ja käsin | elinkaarisäännöt vastaavat asetusten säilytysaikaa, eikä mikään sääntö osu `uusin/`-, `julkaisut/`- tai katalogiavaimiin |
+| *Jäädytä release* (`jaadytys-esimerkki.yml` → `jaadytys.yml`) | GitHub Release julkaistaan | uusimmat versiot pysyvään `julkaisut/<vX.Y.Z>/`-kansioon, muuttumattomat viittaavat edelliseen releaseen |
+
+Vienti, tarkistus ja jäädytys ovat **uudelleenkäytettäviä työnkulkuja**. Projekti kutsuu niitä pohjan tagilla
+eikä kopioi niitä ([ADR 0004](docs/adr/0004-kirjaston-jakelu.md)):
+
+```yaml
+jobs:
+  vienti:
+    if: ${{ vars.R2_BUCKET != '' && github.event.workflow_run.conclusion == 'success' }}
+    uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.3.0
+    with:
+      pohja: v0.3.0 # sama tagi: kirjasto asennetaan samasta versiosta
+      bucket: ${{ vars.R2_BUCKET }}
+      ajo: ${{ github.event.workflow_run.id }}
+    secrets:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+```
+
+Pohjan `*-esimerkki.yml`-tiedostot kutsuvat saman commitin työnkulkuja (`./.github/workflows/…`). Pohjasta luodussa
+projektissa vaihda ne tagiin kuten yllä ja poista `vienti.yml`, `tarkistus.yml` ja `jaadytys.yml`. Ilman muuttujaa
+`R2_BUCKET` ketju ohitetaan, ja tuotteet jäävät ajon artefakteiksi.
+
+**Tunnukset** (rajaa jokainen vain projektin bucketiin; kirjoittavaa admin-tunnusta ei käytetä):
+
+| Salaisuus | Oikeus | Käyttäjä |
+|---|---|---|
+| `R2_ACCOUNT_ID` | tilin tunnus (32 heksamerkkiä) | kaikki |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Object Read & Write | Vienti, Jäädytä release, tiilet |
+| `R2_ADMIN_READ_ACCESS_KEY_ID`, `R2_ADMIN_READ_SECRET_ACCESS_KEY` | Admin Read only | Tarkista bucket |
+| QGISin lukutunnus | Object Read only | työkone, ei GitHubiin |
+
+**Bucketin elinkaarisääntö** tehdään käsin: etuliite `arkisto/`, poisto `sailytys_paivaa` päivän jälkeen. Muita
+poistavia sääntöjä ei tarvita.
+
+**Vianetsintä:** epäonnistunut ajo avaa issuen. *Vienti* kaatuu, jos tunnukset puuttuvat tai tilin tunnus on väärän
+muotoinen. *Tarkista bucket* kaatuu, jos säilytysaika poikkeaa asetuksista tai sääntö osuisi suojattuihin
+avaimiin. *Jäädytä release* ei koskaan korvaa jäädytettyä dataa: keskeytynyt ajo täydennetään ajamalla se
+uudelleen samalla versiolla, ja jo valmis jäädytys (`julkaisu.json` olemassa) kaatuu tarkoituksella.
 
 ## Mainin suojaus (ruleset)
 
@@ -139,14 +191,16 @@ käyttää sitä riippuvuutena release-tagilla eikä pidä omaa kopiota:
 1. `pixi.toml`:
    ```toml
    [pypi-dependencies]
-   paikka = { git = "https://github.com/markusvalo/paikkatieto-pohja", tag = "v0.2.0" }
+   paikka = { git = "https://github.com/markusvalo/paikkatieto-pohja", tag = "v0.3.0" }
    ```
 2. Poista projektista `src/paikka/`, kirjaston testit (`tests/test_capabilities.py`, `test_cli.py`,
    `test_crs.py`, `test_kiinteisto.py`, `test_lahteet.py`, `test_mcp.py`, `test_merkisto.py`,
-   `test_tarkistus.py`, `test_tilastot.py`, `test_vienti.py`, `test_wfs_gml.py`) ja `pyproject.toml`:n
+   `test_tarkistus.py`, `test_tilastot.py`, `test_vienti.py`, `test_wfs_gml.py`, `test_julkaisu.py`, `test_jaadytys.py`,
+   `test_kopiot.py`, `test_elinkaari.py`) ja `pyproject.toml`:n
    `[build-system]`-, `[project]`- ja `[tool.hatch…]`-osiot. Projektiin jäävät putket, `config/`, tyylit ja
    dokumentaatio.
-3. `pixi install` ja `pixi run test`.
+3. Vaihda työnkulkujen kutsut pohjan tagiin (ks. [Ajot](#ajot)).
+4. `pixi install` ja `pixi run test`.
 
 **Päivitys:** vaihda tagi, aja `pixi install` ja testit, ja lue release notesista *Rikkovat muutokset*.
 Komennot ajetaan projektin juuresta, koska lähderekisteri luetaan työhakemistosta (`config/lahteet.yaml`,

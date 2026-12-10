@@ -1,0 +1,102 @@
+# Uudelleenkäytettävä työnkulku: tarkistaa bucketin elinkaarisäännöt (ADR 0005). Vain arkisto/ saa vanhentua,
+# ja säilytysajan on vastattava asetusten sailytys_paivaa-arvoa; <tuote>/uusin/, versiot.json, katalogi.json
+# ja jäädytetyt releaset julkaisut/ ovat turvassa.
+#
+# Käyttää vain lukevaa admin-tunnusta (esim. R2:n Admin Read only). Asetukset muutetaan käsin
+# hallintapaneelissa; tämä ajo varmistaa, että ne vastaavat asetuksia.
+#
+# Kutsu projektista (ks. tarkistus-esimerkki.yml):
+#   uses: markusvalo/paikkatieto-pohja/.github/workflows/tarkistus.yml@v0.3.0
+#   with: { pohja: v0.3.0, bucket: <bucket> }
+#   secrets: R2_ACCOUNT_ID, R2_ADMIN_READ_ACCESS_KEY_ID, R2_ADMIN_READ_SECRET_ACCESS_KEY
+name: Tarkista bucket (uudelleenkäytettävä)
+
+on:
+  workflow_call:
+    inputs:
+      pohja:
+        description: "Pohjan tagi tai commit, josta paikka asennetaan (sama kuin uses-rivin @-osa)"
+        type: string
+        required: true
+      bucket:
+        description: "Bucketin nimi"
+        type: string
+        required: true
+      asetukset:
+        description: "Julkaisun asetukset kutsuvassa repossa"
+        type: string
+        default: config/julkaisu.yaml
+    secrets:
+      R2_ACCOUNT_ID:
+        required: true
+      R2_ADMIN_READ_ACCESS_KEY_ID:
+        required: true
+      R2_ADMIN_READ_SECRET_ACCESS_KEY:
+        required: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  tarkista:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ inputs.bucket }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ADMIN_READ_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_ADMIN_READ_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - name: Tarkista asetukset
+        run: |
+          for m in R2_ACCOUNT_ID R2_BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            [ -n "${!m}" ] || { echo "::error::$m puuttuu (kutsuvan repon Settings → Secrets and variables → Actions)"; exit 1; }
+          done
+          # Salaisuuteen liitetään helposti koko osoite, lainausmerkit tai rivinvaihto: poimitaan tilin tunnus.
+          tili=$(printf '%s' "$R2_ACCOUNT_ID" | tr -d '[:space:]"'"'" | sed -E 's#^https?://##; s#\.r2\.cloudflarestorage\.com.*$##; s#/.*$##')
+          [[ "$tili" =~ ^[0-9a-fA-F]{32}$ ]] || { echo "::error::R2_ACCOUNT_ID ei ole 32-merkkinen tilin tunnus."; exit 1; }
+          echo "R2_ENDPOINT=https://${tili}.r2.cloudflarestorage.com" >> "$GITHUB_ENV"
+          for m in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_BUCKET; do
+            echo "$m=$(printf '%s' "${!m}" | tr -d '[:space:]')" >> "$GITHUB_ENV"
+          done
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Asenna paikka (pohja ${{ inputs.pohja }})
+        # Kevyt asennus: jäädytys, kopiot ja elinkaari eivät tarvitse geopandasia (ADR 0005).
+        env:
+          POHJA: ${{ inputs.pohja }}
+        run: pip install --no-deps "paikka @ git+https://github.com/markusvalo/paikkatieto-pohja@${POHJA}" "pyyaml>=6.0"
+
+      - name: Lue elinkaarisäännöt ja versioluettelot
+        run: |
+          if ! aws s3api get-bucket-lifecycle-configuration --bucket "$R2_BUCKET" --endpoint-url "$R2_ENDPOINT" \
+               > elinkaari.json 2> virhe.txt; then
+            if grep -q NoSuchLifecycleConfiguration virhe.txt; then echo "{}" > elinkaari.json
+            else cat virhe.txt; echo "::error::Elinkaarisääntöjen luku epäonnistui (onko tunnus Admin Read only?)"; exit 1; fi
+          fi
+          aws s3api list-objects-v2 --bucket "$R2_BUCKET" --endpoint-url "$R2_ENDPOINT" \
+            --query "Contents[?ends_with(Key, '/versiot.json')].Key" --output json > luettelot.json
+
+      - name: Vertaa odotettuun
+        env:
+          ASETUKSET: ${{ inputs.asetukset }}
+        run: |
+          set -o pipefail
+          python -m paikka.elinkaari elinkaari.json luettelot.json --asetukset "$ASETUKSET" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Ilmoita poikkeamasta
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "${{ github.repository }}" --title "Bucketin elinkaarisäännöt poikkeavat $(date -u +%F)" \
+            --body "Ajo: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true

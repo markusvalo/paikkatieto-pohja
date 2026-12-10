@@ -26,9 +26,10 @@ Projektien määrän kasvaessa kopiot eriytyvät, ja sama korjaus pitää tehdä
   kasvattaa MINOR-numeroa ja kirjataan release notesiin otsikolla *Rikkovat muutokset*.
 - **Julkinen rajapinta** on `paikka`-paketin moduulien alaviivattomat funktiot, luokat ja vakiot sekä
   komentorivi `paikka`. Niillä on testit. Alaviivalliset nimet voivat muuttua milloin tahansa.
-- **Yhteiset työnkulut uudelleenkäytettävinä** (v0.4.0 alkaen): projekti kutsuu pohjan työnkulkua
-  tagilla, esim. `uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.4.0`, ja antaa
-  projektikohtaiset arvot syötteinä ja salaisuuksina.
+- **Yhteiset työnkulut uudelleenkäytettävinä** (v0.3.0 alkaen): projekti kutsuu pohjan työnkulkua
+  tagilla, esim. `uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.3.0`, ja antaa
+  projektikohtaiset arvot syötteinä ja salaisuuksina. Saman tagin kirjasto asennetaan työnkulussa
+  syötteestä `pohja`. Työnkulut ovat julkisessa pohjassa, joten yksityinenkin repo voi kutsua niitä.
 - **Projektiin jää vain projektikohtainen:** putket, `config/` (lähderekisteri, asetukset), tyylit,
   vaatimukset, projektin ADR:t ja dokumentaatio. Pohjasta luotu projekti poistaa oman `src/paikka`-
   kopionsa ja lisää riippuvuuden (README:n pikaopas).

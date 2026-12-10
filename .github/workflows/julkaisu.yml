@@ -1,14 +1,11 @@
-# Ajastettu haku → tarkistus → lopputuotteet → PMTiles → Cloudflare R2.
+# Ajastettu haku → tarkistus → lopputuotteet (artefakti tuotteet-<n>) → PMTiles.
+# Ketju jatkuu: Vienti (vienti-esimerkki.yml) vie onnistuneen ajon tuotteet versioituna bucketiin, ja
+# Tarkista bucket (tarkistus-esimerkki.yml) tarkistaa elinkaarisäännöt sen jälkeen (ADR 0005).
 #
-# Tarvittavat salaisuudet (Settings → Secrets and variables → Actions):
+# Salaisuudet ja muuttujat (Settings → Secrets and variables → Actions):
 #   MML_API_KEY            MML:n avoimien rajapintojen avain (jos käytät MML-lähteitä)
-#   R2_ACCOUNT_ID          Cloudflare-tilin tunnus
-#   R2_ACCESS_KEY_ID       R2 API -tunnuksen avain (oikeus vain yhteen bucketiin!)
-#   R2_SECRET_ACCESS_KEY
-# Muuttuja (Variables):
-#   R2_BUCKET              bucketin nimi
-#
-# Ilman R2-salaisuuksia tuotteet tallentuvat vain ajon artefakteiksi (Actions → ajo → Artifacts).
+#   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY   vain PMTiles-tiilten lähetykseen (tiilet/)
+#   R2_BUCKET (muuttuja)   bucketin nimi; ilman sitä tuotteet jäävät vain ajon artefakteiksi
 name: Julkaisu
 
 on:
@@ -48,6 +45,12 @@ jobs:
       - name: Vektoritiilet (PMTiles)
         run: pixi run pmtiles
 
+      - name: Ajon yhteenveto
+        run: |
+          set -o pipefail
+          { echo "### Tuotteet"; ls -l data/products/ | tail -n +2 | awk '{print "- `" $NF "` " $5 " tavua"}'; } >> "$GITHUB_STEP_SUMMARY"
+          cat data/products/*.txt >> "$GITHUB_STEP_SUMMARY"
+
       - name: Tallenna artefaktit
         uses: actions/upload-artifact@v7
         with:
@@ -55,17 +58,16 @@ jobs:
           path: data/products/
           retention-days: 30
 
-      - name: Lähetä R2:een
-        if: ${{ env.R2_ACCOUNT_ID != '' }}
+      - name: Lähetä tiilet bucketiin
+        # Tuotteet vie Vienti-ketju. Verkkokartan tiilet eivät ole versioituja tuotteita, joten ne lähetetään tässä.
+        if: ${{ env.R2_ACCOUNT_ID != '' && vars.R2_BUCKET != '' }}
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: auto
         run: |
-          aws s3 sync data/products/ "s3://${{ vars.R2_BUCKET }}/tuotteet/" \
-            --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com" \
-            --exclude "*" --include "*.parquet" --include "*.pmtiles" --include "*.csv" \
-            --include "*.gpkg" --include "*.txt" --no-progress
+          aws s3 cp data/products/tiilet.pmtiles "s3://${{ vars.R2_BUCKET }}/tiilet/tiilet.pmtiles" \
+            --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com" --no-progress
 
       - name: Ilmoita epäonnistumisesta
         if: failure()

@@ -1,0 +1,40 @@
+# Esimerkki pohjan uudelleenkäytettävän työnkulun kutsusta. Pohjassa kutsutaan saman commitin työnkulkua.
+# Pohjasta luodussa projektissa kiinnitä tagiin ja poista pohjan uudelleenkäytettävien työnkulkujen kopiot:
+#   uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.3.0
+#   with: pohja: v0.3.0
+# Ajo ohitetaan, jos muuttujaa R2_BUCKET ei ole asetettu (Settings → Secrets and variables → Actions → Variables).
+# Salaisuudet: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (kirjoitusoikeus vain tähän bucketiin).
+name: Vienti
+
+on:
+  workflow_run:
+    workflows: [Julkaisu]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      ajo:
+        description: "Tuotteita tuottaneen ajon ID (Actions-ajon URL:n numero)"
+        required: true
+
+permissions:
+  contents: read
+  actions: read # toisen ajon artefaktin lataus
+  issues: write
+
+concurrency:
+  group: vienti
+  cancel-in-progress: false
+
+jobs:
+  vienti:
+    # Vain onnistuneesta julkaisuajosta, ja vain jos bucket on määritetty.
+    if: ${{ vars.R2_BUCKET != '' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+    uses: ./.github/workflows/vienti.yml
+    with:
+      pohja: ${{ github.sha }}
+      bucket: ${{ vars.R2_BUCKET }}
+      ajo: ${{ github.event.workflow_run.id || inputs.ajo }}
+    secrets:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
