@@ -1,0 +1,27 @@
+# Pilvijulkaisun asetukset (ADR 0005). paikka.julkaisu, paikka.elinkaari ja työnkulut lukevat tämän.
+# Ei tunnuksia eikä tilikohtaisia arvoja: bucket ja tunnukset ovat repon muuttujissa ja salaisuuksissa.
+#
+# Kentät:
+#   etuliite         tuotetiedostojen nimen alku: <etuliite>_<tuote>.gpkg (tuotteen nimi ilman etuliitettä)
+#   sailytys_paivaa  arkistoversioiden säilytysaika. Sama arvo bucketin elinkaarisääntöön
+#                    (etuliite arkisto/), ja työnkulku Tarkista bucket valvoo sitä.
+#   otsikko          katalogin nimi (QGIS-pluginin valikossa)
+#   projektin_epsg   QGIS-projektin järjestelmä
+#   teemat           ylimpien tasoryhmien järjestys (valinnainen)
+#   tuotteet         <tuote>: nimi, kuvaus ja lahteet (config/lahteet.yaml-tunnisteet; attribuutio ja
+#                    lisenssi luetaan rekisteristä). Järjestys on katalogin järjestys.
+#   postgis          (valinnainen) tietokannan tasot katalogiin: nimi, kuvaus, lahteet, skeema,
+#                    tyylituote, tasot, ryhmittely, ryhmat, ryhma. Yhteys ja tunnus eivät kuulu tänne.
+#
+# Tasojen näyttönimet ja ryhmät ovat tiedostossa qgis/tasot.json (url .../<tuote>/uusin/<taso>.parquet).
+
+etuliite: esim
+sailytys_paivaa: 14
+otsikko: Esimerkkiaineistot
+projektin_epsg: 3879
+
+tuotteet:
+  rakennukset:
+    nimi: Rakennukset
+    kuvaus: Esimerkkiputken rakennukset pieneltä alueelta (putket/esimerkki_helsinki.py).
+    lahteet: [hki_rakennukset]

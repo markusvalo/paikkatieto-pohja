@@ -36,6 +36,7 @@ testit, tyylit, skriptit                  julkaisu (ajastettu):
 ```
 CLAUDE.md                 Agentin säännöt: CRS, merkistöt, lisenssit, kartografia ← lue ensin
 config/lahteet.yaml       Lähderekisteri: URL, CRS, lisenssi, attribuutio
+config/julkaisu.yaml      Pilvijulkaisun asetukset: etuliite, säilytysaika, tuotteet (ADR 0005)
 src/paikka/               Python-paketti
   crs.py                  Profiilit (3879, 3067, 3035, 4326), muunnokset, akselitarkistus
   kiinteisto.py           Kiinteistötunnus (14 numeroa, esitysmuoto) ja kiinteistölaji
@@ -45,11 +46,16 @@ src/paikka/               Python-paketti
   lahteet.py              OGC API Features, WFS (2.0 sivutuksella, 1.0 / GML2) ja tiedostohaut
   mcp.py                  MCP-asiakas (esim. arkistojen hakupalvelut, sijainniton data)
   vienti.py               GeoParquet, GeoPackage, GeoJSON, Shapefile, Power BI
+  julkaisu.py             Versioitu julkaisu bucketiin: versiot, arkisto, katalogi, tyylit (ADR 0005)
+  jaadytys.py             Releasen jäädytys julkaisut/vX.Y.Z/, viittaus muuttumattomiin
+  kopiot.py               Jäädytyksen kopioiden vertailu (koot)
+  elinkaari.py            Bucketin elinkaarisääntöjen tarkistus asetuksia vasten
+  rakenne.py              Bucketin rakenteen vakiot ja asetusten luku
 putket/                   Ajettavat putket (esimerkki: Helsingin rakennukset)
 tests/                    pytest, ei verkkoa
 qgis/                     Tasojen lataus URL:sta, Processing-tarkistus, tyylit
 web/index.html            MapLibre + PMTiles -katselin
-docs/adr/                 Arkkitehtuuripäätökset (CRS, merkistöt, tiedostomuodot, kirjaston jakelu)
+docs/adr/                 Arkkitehtuuripäätökset (CRS, merkistöt, tiedostomuodot, kirjaston jakelu, pilvijulkaisu)
 docs/vaatimukset/         Vaatimusmäärittelyt (pohja: _pohja.md)
 docs/menetelmat/          Menetelmäkuvaukset lähdeviitteineen
 docs/release-tarkistuslista.md   Tarkistukset ennen jokaista releasea

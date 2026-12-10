@@ -10,6 +10,11 @@ Moduulit:
         ja tiedostolähteistä.
     mcp: pieni MCP-asiakas (Streamable HTTP) sijainnittomien palveluiden hakuihin.
     vienti: viennit GeoParquet-, GeoPackage-, GeoJSON-, Shapefile- ja Power BI -muotoihin.
+    julkaisu: versioitu julkaisu S3-yhteensopivaan bucketiin (versiot, arkisto, katalogi; ADR 0005).
+    jaadytys: releasen datan jäädytys pysyvään julkaisut/-kansioon.
+    kopiot: jäädytyksen lähde- ja kohdekansion vertailu.
+    elinkaari: bucketin elinkaarisääntöjen tarkistus asetuksia vasten.
+    rakenne: bucketin rakenteen vakiot ja julkaisun asetukset (kevyt, ei geopandasia).
 
 Kirjasto jaetaan projekteihin versioituna pakettina tämän repon tageista (ADR 0004). Polut, kuten
 lähderekisteri, annetaan argumentteina tai luetaan työhakemistosta; kirjasto ei oleta omaa sijaintiaan.
