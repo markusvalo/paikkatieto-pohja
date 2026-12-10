@@ -17,4 +17,7 @@
 Data säilytetään Gitin ulkopuolella. Julkiset lopputuotteet viedään Cloudflare R2:een
 (ei siirtomaksuja), ja QGIS lukee ne suoraan URL:sta (`/vsicurl/`).
 
+> **Muutos v0.3.0:** versioidut tuotteet viedään yksityiseen S3-yhteensopivaan bucketiin, ja QGIS lukee ne
+> lukutunnuksella `/vsis3/`-poluilla (ADR 0005). `/vsicurl/` jää julkisille osoitteille, esim. verkkokartan tiilille.
+
 Muuta kuin avointa dataa ei viedä julkiseen bucketiin.

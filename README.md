@@ -243,6 +243,7 @@ python -c "import yaml,json;print(json.dumps(yaml.safe_load(open('.github/labeli
 
 Python-paketti on testattu (pytest ja ruff, CI:ssä myös asennettuna pakettina). Esimerkkiputki
 (`pixi run esimerkki`) ja rekisterin lähteet `hki_rakennukset` ja `espoo_kaupunginosat` on ajettu
-oikeita palveluita vasten 21.11.2026. Julkaisutyönkulkua, QGIS-skriptejä, verkkokatselinta ja muiden
-lähteiden osoitteita ei ole ajettu, joten tarkista ne ensimmäisellä käyttökerralla
+oikeita palveluita vasten 21.11.2026. Julkaisun moduulit ja uudelleenkäytettävät työnkulut (v0.3.0) on
+yleistetty tuotannossa käytetyistä putkista ja testattu ilman verkkoa, mutta pohjassa itsessään ei ole bucketia,
+joten ketjua ei ole ajettu täältä. QGIS-skriptejä, verkkokatselinta ja muiden lähteiden osoitteita ei ole ajettu, joten tarkista ne ensimmäisellä käyttökerralla
 (`pixi run paikka kokoelmat`).

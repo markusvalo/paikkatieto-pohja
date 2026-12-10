@@ -4,7 +4,8 @@ Käyttö (QGIS 3.44): Lisäosat → Python-konsoli → Näytä editori → Avaa 
 Tasot luetaan tiedostosta ``tasot.json`` tämän skriptin vieressä. Jos QGIS ei tunnista
 skriptin sijaintia, aseta ASETUKSET-muuttujaan polku käsin.
 
-Aineistoja ei ladata koneelle: QGIS lukee GeoParquetin ja COG:n URL:sta (GDAL /vsicurl/).
+Aineistoja ei ladata koneelle: QGIS lukee GeoParquetin ja COG:n URL:sta (GDAL /vsicurl/) tai yksityisestä
+bucketista (/vsis3/, lukutunnus QGISin ympäristömuuttujissa, ks. qgis/README.md).
 Kun julkaisuputki päivittää aineiston, seuraava avaus näyttää uuden version.
 """
 

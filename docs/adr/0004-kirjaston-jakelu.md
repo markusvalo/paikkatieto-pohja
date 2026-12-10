@@ -16,7 +16,7 @@ Projektien määrän kasvaessa kopiot eriytyvät, ja sama korjaus pitää tehdä
 
   ```toml
   [pypi-dependencies]
-  paikka = { git = "https://github.com/markusvalo/paikkatieto-pohja", tag = "v0.2.0" }
+  paikka = { git = "https://github.com/markusvalo/paikkatieto-pohja", tag = "v0.3.0" }
   ```
 
   Repo on julkinen, joten myös yksityinen projekti saa kirjaston ilman tunnuksia. Pohjan oma
@@ -46,7 +46,7 @@ Projektien määrän kasvaessa kopiot eriytyvät, ja sama korjaus pitää tehdä
 ## Seuraukset
 - Kirjasto ei saa olettaa projektin hakemistorakennetta asennetun paketin sijainnista
   (`Path(__file__).parents[…]`). Polut, kuten lähderekisteri, annetaan argumenttina tai luetaan
-  työhakemistosta. Nykyinen `cli.REKISTERI` korjataan v0.2.0:ssa.
+  työhakemistosta. `cli.REKISTERI` korjattiin v0.2.0:ssa.
 - Projektikohtainen tieto (bucketin nimi, tuotteet, EPSG-oletus) tulee asetuksista, ei koodista.
 - Yleishyödyllinen kehitys tehdään ensin pohjaan ja tuodaan projektiin tagin vaihdolla. Projektissa
   voi kokeilla ensin, mutta vakiintunut ratkaisu siirretään pohjaan issuena.
