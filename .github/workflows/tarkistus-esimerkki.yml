@@ -1,0 +1,31 @@
+# Esimerkki pohjan uudelleenkäytettävän työnkulun kutsusta. Pohjassa kutsutaan saman commitin työnkulkua.
+# Pohjasta luodussa projektissa kiinnitä tagiin ja poista pohjan uudelleenkäytettävien työnkulkujen kopiot:
+#   uses: markusvalo/paikkatieto-pohja/.github/workflows/tarkistus.yml@v0.3.0
+#   with: pohja: v0.3.0
+# Ajo ohitetaan, jos muuttujaa R2_BUCKET ei ole asetettu (Settings → Secrets and variables → Actions → Variables).
+# Salaisuudet: R2_ACCOUNT_ID, R2_ADMIN_READ_ACCESS_KEY_ID, R2_ADMIN_READ_SECRET_ACCESS_KEY (vain luku).
+name: Tarkista bucket
+
+on:
+  workflow_run:
+    workflows: [Vienti]
+    types: [completed]
+  schedule:
+    - cron: "41 4 * * 1" # maanantaisin 04:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  tarkistus:
+    if: ${{ vars.R2_BUCKET != '' }}
+    uses: ./.github/workflows/tarkistus.yml
+    with:
+      pohja: ${{ github.sha }}
+      bucket: ${{ vars.R2_BUCKET }}
+    secrets:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ADMIN_READ_ACCESS_KEY_ID: ${{ secrets.R2_ADMIN_READ_ACCESS_KEY_ID }}
+      R2_ADMIN_READ_SECRET_ACCESS_KEY: ${{ secrets.R2_ADMIN_READ_SECRET_ACCESS_KEY }}

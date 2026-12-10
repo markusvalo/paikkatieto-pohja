@@ -74,6 +74,13 @@ jobs:
           print(f"paikka {paikka.__version__}: {', '.join(moduulit)}")
           PY
 
+      - name: Kevyt asennus työnkuluille (jäädytys, kopiot, elinkaari ilman geopandasia)
+        run: |
+          python3 -m venv /tmp/k
+          /tmp/k/bin/pip install --quiet --no-deps . "pyyaml>=6.0"
+          cd "$(mktemp -d)"
+          for m in jaadytys kopiot elinkaari; do /tmp/k/bin/python -m "paikka.$m" --help > /dev/null; done
+
       - name: Ilman rekisteriä komento kertoo syyn
         run: |
           cd "$(mktemp -d)"

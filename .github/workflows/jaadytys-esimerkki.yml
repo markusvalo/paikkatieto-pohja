@@ -1,0 +1,37 @@
+# Esimerkki pohjan uudelleenkäytettävän työnkulun kutsusta. Pohjassa kutsutaan saman commitin työnkulkua.
+# Pohjasta luodussa projektissa kiinnitä tagiin ja poista pohjan uudelleenkäytettävien työnkulkujen kopiot:
+#   uses: markusvalo/paikkatieto-pohja/.github/workflows/jaadytys.yml@v0.3.0
+#   with: pohja: v0.3.0
+# Ajo ohitetaan, jos muuttujaa R2_BUCKET ei ole asetettu (Settings → Secrets and variables → Actions → Variables).
+# Salaisuudet: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
+name: Jäädytä release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      versio:
+        description: "Releasen tagi (esim. v0.1.0), release on oltava jo julkaistu"
+        required: true
+
+permissions:
+  contents: write # releasen kuvauksen päivitys
+  issues: write
+
+concurrency:
+  group: jaadytys
+  cancel-in-progress: false
+
+jobs:
+  jaadytys:
+    if: ${{ vars.R2_BUCKET != '' }}
+    uses: ./.github/workflows/jaadytys.yml
+    with:
+      pohja: ${{ github.sha }}
+      bucket: ${{ vars.R2_BUCKET }}
+      versio: ${{ github.event.release.tag_name || inputs.versio }}
+    secrets:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

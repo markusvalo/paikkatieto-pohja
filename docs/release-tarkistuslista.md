@@ -35,8 +35,10 @@ Jokainen tiedosto luetaan kokonaan ja verrataan toteutukseen, eikä tarkistus ra
 - [ ] `pyproject.toml`:n `version` vastaa tulevaa tagia.
 - [ ] Julkisen rajapinnan muutoksilla on testit, ja rikkovat muutokset on kuvattu PR:issä.
 - [ ] README kertoo, millä tagilla projektit ottavat kirjaston käyttöön.
+- [ ] Uudelleenkäytettävien työnkulkujen kutsuesimerkit (README *Ajot*, työnkulkujen otsakkeet) viittaavat tulevaan tagiin.
 
 ## 5. Data ja ajot (projekteissa, joissa on julkaisuputki)
+- [ ] `config/julkaisu.yaml`:n `sailytys_paivaa` vastaa bucketin elinkaarisääntöä (*Tarkista bucket* on vihreä).
 - [ ] Julkaisuajo on ajettu tälle releaselle, ja jakelun työnkulut ovat menneet läpi.
 - [ ] Kohdemäärät ja poikkeamalokit on tarkistettu, ja muutokset edelliseen releaseen on selitetty.
 

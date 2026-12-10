@@ -1,10 +1,13 @@
 """Esimerkkiputki: haku → tarkistus → muunnos → lopputuotteet.
 
 Hakee Helsingin rakennukset pieneltä alueelta (Kallio) GK25FIN:ssä ja tuottaa:
-    data/products/aineisto.parquet   GeoParquet, GK25FIN (pääformaatti)
-    data/products/aineisto.gpkg      GeoPackage, GK25FIN (toimitus, QGIS)
-    data/products/aineisto.geojson   GeoJSON, WGS84 (→ PMTiles verkkokarttaan)
-    data/products/aineisto_powerbi.csv  Power BI: lat/lon + WKT, UTF-8 BOM
+    data/products/esim_rakennukset.gpkg   tuote, GK25FIN (taso rakennukset; vienti tekee siitä GeoParquetin)
+    data/products/esim_rakennukset.txt    raportti: lähde, attribuutio, lisenssi ja kohdemäärä
+    data/products/rakennukset.geojson     GeoJSON, WGS84 (→ PMTiles verkkokarttaan)
+    data/products/rakennukset_powerbi.csv Power BI: lat/lon + WKT, UTF-8 BOM
+
+Tuotteen nimi noudattaa julkaisun asetuksia (config/julkaisu.yaml: etuliite esim), joten Julkaisu → Vienti
+-ketju toimii heti pohjasta luodussa projektissa (ADR 0005).
 
 Aja: ``pixi run esimerkki``. Vaatii verkkoyhteyden. Ajettu 21.11.2026 (277 rakennusta);
 tarkista lähde tarvittaessa: ``pixi run paikka kokoelmat hki_rakennukset``.
@@ -43,13 +46,12 @@ def aja() -> int:
     gdf["pinta_ala_m2"] = gdf.geometry.area.round(1)
 
     tuote = crs.pyorista(gdf)
-    vienti.vie_geoparquet(tuote, TUOTTEET / "aineisto.parquet")
-    vienti.vie_geopackage(tuote, TUOTTEET / "aineisto.gpkg")
-    vienti.vie_geojson(tuote, TUOTTEET / "aineisto.geojson")
-    vienti.vie_powerbi(tuote, TUOTTEET / "aineisto_powerbi.csv")
+    vienti.vie_geopackage(tuote, TUOTTEET / "esim_rakennukset.gpkg", taso="rakennukset")
+    vienti.vie_geojson(tuote, TUOTTEET / "rakennukset.geojson")
+    vienti.vie_powerbi(tuote, TUOTTEET / "rakennukset_powerbi.csv")
 
-    (TUOTTEET / "LAHTEET.txt").write_text(
-        f"{lahde.nimi}\n{lahde.attribuutio}\nLisenssi: {lahde.lisenssi}\n", encoding="utf-8"
+    (TUOTTEET / "esim_rakennukset.txt").write_text(
+        f"{lahde.nimi}\n{lahde.attribuutio}\nLisenssi: {lahde.lisenssi}\nKohteita: {len(tuote)}\n", encoding="utf-8"
     )
     logger.info("Valmis: %d kohdetta → %s", len(tuote), TUOTTEET)
     return 0

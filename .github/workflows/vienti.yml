@@ -1,0 +1,146 @@
+# Uudelleenkäytettävä työnkulku: vie julkaisuajon tuotteet versioituna bucketiin (ADR 0005).
+#
+# Kutsu projektista (ks. vienti-esimerkki.yml ja README:n *Ajot*):
+#   uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.3.0
+#   with: { pohja: v0.3.0, bucket: <bucket>, ajo: <tuotteita tuottaneen ajon ID> }
+#   secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (kirjoitusoikeus vain tähän bucketiin)
+#
+# Vain ajon artefaktissa olevat tuotteet päivittyvät, ja muuttumatonta tuotetta ei arkistoida uudelleen.
+# Rakenne bucketissa:
+#   arkisto/<tuote>/<versio>/   arkistoversio (Suomen aika, esim. 2026-11-18_0517), vanhenee elinkaarisäännöllä
+#   <tuote>/uusin/              aina viimeisin versio, QGIS osoittaa tänne
+#   <tuote>/versiot.json        versioluettelo kohdemäärineen ja tiivisteineen
+#   katalogi.json               kaikkien tuotteiden katalogi; tasojen tyylit <taso>.qml versioissa
+# Kutsuvasta reposta luetaan asetukset (config/julkaisu.yaml), tyylit (qgis/tyylit), tasoluettelo
+# (qgis/tasot.json) ja lähderekisteri (config/lahteet.yaml).
+name: Vienti (uudelleenkäytettävä)
+
+on:
+  workflow_call:
+    inputs:
+      pohja:
+        description: "Pohjan tagi tai commit, josta paikka asennetaan (sama kuin uses-rivin @-osa)"
+        type: string
+        required: true
+      bucket:
+        description: "Bucketin nimi"
+        type: string
+        required: true
+      asetukset:
+        description: "Julkaisun asetukset kutsuvassa repossa"
+        type: string
+        default: config/julkaisu.yaml
+      ajo:
+        description: "Tuotteita tuottaneen ajon ID (artefaktit tuotteet-*)"
+        type: string
+        required: true
+    secrets:
+      R2_ACCOUNT_ID:
+        required: true
+      R2_ACCESS_KEY_ID:
+        required: true
+      R2_SECRET_ACCESS_KEY:
+        required: true
+
+permissions:
+  contents: read
+  actions: read # toisen ajon artefaktin lataus
+  issues: write
+
+jobs:
+  vie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ inputs.bucket }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      # Uudet AWS CLI -versiot lisäävät oletuksena tarkistussummaotsakkeita; R2:lle vain tarvittaessa.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - name: Tarkista asetukset
+        run: |
+          for m in R2_ACCOUNT_ID R2_BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            [ -n "${!m}" ] || { echo "::error::$m puuttuu (kutsuvan repon Settings → Secrets and variables → Actions)"; exit 1; }
+          done
+          # Salaisuuteen liitetään helposti koko osoite, lainausmerkit tai rivinvaihto: poimitaan tilin tunnus.
+          tili=$(printf '%s' "$R2_ACCOUNT_ID" | tr -d '[:space:]"'"'" | sed -E 's#^https?://##; s#\.r2\.cloudflarestorage\.com.*$##; s#/.*$##')
+          [[ "$tili" =~ ^[0-9a-fA-F]{32}$ ]] || { echo "::error::R2_ACCOUNT_ID ei ole 32-merkkinen tilin tunnus."; exit 1; }
+          echo "R2_ENDPOINT=https://${tili}.r2.cloudflarestorage.com" >> "$GITHUB_ENV"
+          for m in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_BUCKET; do
+            echo "$m=$(printf '%s' "${!m}" | tr -d '[:space:]')" >> "$GITHUB_ENV"
+          done
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Asenna paikka (pohja ${{ inputs.pohja }})
+        # Kirjasto samasta pohjan versiosta kuin työnkulku (kutsuja antaa saman tagin).
+        env:
+          POHJA: ${{ inputs.pohja }}
+        run: pip install "paikka @ git+https://github.com/markusvalo/paikkatieto-pohja@${POHJA}"
+
+      - name: Lataa julkaisuajon tuotteet
+        uses: actions/download-artifact@v8
+        with:
+          pattern: tuotteet-*
+          merge-multiple: true
+          path: artefakti
+          run-id: ${{ inputs.ajo }}
+          github-token: ${{ github.token }}
+
+      - name: Lataa aiemmat versioluettelot
+        run: |
+          mkdir -p edelliset
+          aws s3 sync "s3://${R2_BUCKET}/" edelliset/ --endpoint-url "$R2_ENDPOINT" \
+            --exclude "*" --include "*/versiot.json" --exclude "arkisto/*" --no-progress
+
+      - name: Valmistele versio
+        id: valmistele
+        env:
+          ASETUKSET: ${{ inputs.asetukset }}
+        # Muuttujaan sijoitus kaataa vaiheen, jos skripti epäonnistuu (echo "$(…)" ei kaatanut).
+        run: |
+          versio=$(python -m paikka.julkaisu artefakti dist --edelliset edelliset --asetukset "$ASETUKSET")
+          [ -n "$versio" ] || { echo "::error::Versiota ei muodostettu."; exit 1; }
+          echo "versio=$versio" >> "$GITHUB_OUTPUT"
+
+      - name: Lähetä versio ja päivitä uusin
+        env:
+          VERSIO: ${{ steps.valmistele.outputs.versio }}
+          ASETUKSET: ${{ inputs.asetukset }}
+        run: |
+          # Muuttumattomat tuotteet puuttuvat dist/-kansiosta; jos mikään ei muuttunut, silmukka ei aja.
+          shopt -s nullglob
+          for tuote in dist/*/; do
+            nimi=$(basename "$tuote")
+            b="s3://${R2_BUCKET}"
+            aws s3 cp "${tuote}${VERSIO}/" "${b}/arkisto/${nimi}/${VERSIO}/" --recursive --endpoint-url "$R2_ENDPOINT" --no-progress
+            aws s3 sync "${tuote}${VERSIO}/" "${b}/${nimi}/uusin/" --delete --endpoint-url "$R2_ENDPOINT" --no-progress
+            aws s3 cp "${tuote}versiot.json" "${b}/${nimi}/versiot.json" --endpoint-url "$R2_ENDPOINT" --no-progress
+            echo "### ${nimi}: versio ${VERSIO}" >> "$GITHUB_STEP_SUMMARY"
+            echo "- QGIS: \`/vsis3/${R2_BUCKET}/${nimi}/uusin/\`" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Arkisto: \`arkisto/${nimi}/${VERSIO}/\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+          etuliite=$(python -c 'import sys; from pathlib import Path; from paikka.rakenne import lue_asetukset; print(lue_asetukset(Path(sys.argv[1])).get("etuliite", ""))' "$ASETUKSET")
+          for gpkg in artefakti/${etuliite:+${etuliite}_}*.gpkg; do
+            nimi=$(basename "$gpkg" .gpkg); [ -n "$etuliite" ] && nimi=${nimi#"${etuliite}_"}
+            [ -d "dist/${nimi}" ] || echo "### ${nimi}: ei muutoksia, uutta versiota ei tehty" >> "$GITHUB_STEP_SUMMARY"
+          done
+          # Katalogi viimeisenä: se viittaa vain jo lähetettyihin versioihin.
+          aws s3 cp dist/katalogi.json "s3://${R2_BUCKET}/katalogi.json" --endpoint-url "$R2_ENDPOINT" --no-progress
+          echo "- Katalogi: \`katalogi.json\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Ilmoita epäonnistumisesta
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "${{ github.repository }}" --title "Vienti bucketiin epäonnistui $(date -u +%F)" \
+            --body "Ajo: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true

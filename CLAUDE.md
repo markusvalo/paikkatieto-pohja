@@ -36,6 +36,9 @@ suomeksi tai suomenkielisestä aineistosta.
    OpenStreetMap (ODbL) sisältää jakamisvelvoitteen: ilmoita aina, jos sitä yhdistetään muuhun aineistoon.
 7. **Henkilötiedot:** kiinteistöjen omistajatiedot, henkilöiden osoitteet ja tarkat
    sijaintihistoriat eivät kuulu tähän repoon. Aggregoi (ruudut, alueet) ennen julkaisua.
+   Projekti voi tarkentaa sääntöä omassa *Tämä projekti* -osiossaan ylläpitäjän päätöksellä, esim. sallia
+   luokittelutason tiedon (omistajaluokka ilman omistajan yksilöintiä) tai yli 100 vuotta vanhat
+   arkistoaineistot. Ilman kirjattua päätöstä pohjan tiukka sääntö on voimassa.
 8. **Salaisuudet:** API-avaimet vain ympäristömuuttujista. Ei koskaan koodiin, lokiin tai metatietoihin.
 9. **Raakadataa ei muokata.** `data/raw` → `data/processed` → `data/products`.
    Data ei kuulu Gitiin (ks. `.gitignore`).
@@ -54,13 +57,36 @@ Tontista (~10 m, millimetritarkkuus) koko Suomeen (~1 200 km) ja joskus Eurooppa
 - Komentorivi: `pixi run paikka --help`.
 - Jokainen uusi analyysi tai putki saa testin. Testit eivät käytä verkkoa.
 - Aineisto tarkistetaan aina ennen vientiä: `tarkistus.varmista(tarkistus.tarkista(gdf, ...))`.
-- Vaatimukset: `docs/vaatimukset/`, arkkitehtuuripäätökset: `docs/adr/`, menetelmäkuvaukset: `docs/menetelmat/`.
+- Vaatimukset: `docs/vaatimukset/`, arkkitehtuuripäätökset: `docs/adr/` (uusi päätös pohjasta `docs/adr/_pohja.md`),
+  menetelmäkuvaukset: `docs/menetelmat/`.
 - Uuden lähteen kokoelma, CRS-tuki ja kentät tarkistetaan ennen putken kirjoittamista: `pixi run paikka kokoelmat <lähde>`.
 - Kiinteistötunnukset käsitellään `paikka.kiinteisto`-moduulilla (14 numeroa, esitysmuoto, laji), trendit ja
   keskittymät `paikka.tilastot`-moduulilla (menetelmät: `docs/menetelmat/trendit-ja-keskittymat.md`).
 - `src/paikka` on versioitu kirjasto, jota projektit käyttävät git-tagilla (ADR 0004). Pidä se
   geneerisenä: ei projektikohtaisia arvoja eikä oletuksia repon hakemistorakenteesta.
 - Commitit Conventional Commits -muodossa (`feat(lahteet): …`), rungossa *miksi*.
+
+## Tehtävät, releaset ja ajot (ADR 0007)
+
+- **Ei PR:ää ilman issueta.** PR:ään kirjoitetaan `Closes #N`, ja sillä on sama milestone (release) ja label kuin
+  issuella. Uudet ideat ja sivuhavainnot kirjataan issueiksi labelilla `idea` ilman milestonea, eikä niitä
+  toteuteta kesken muun työn.
+- Jokainen muutos tehdään omaan haaraansa, ja siitä avataan PR. Releasen (tagi ja GitHub Release) tekee ylläpitäjä.
+- **Dokumentaatio ennen releasea:** milestonen viimeinen tehtävä on *Release-valmistelu vX.Y.Z*
+  `docs/release-tarkistuslista.md`:n mukaan omassa PR:ssään, ja PR:ään kirjoitetaan raportti (mitä tarkistettiin,
+  mitä muutettiin, mitä jäi auki). Älä kehota julkaisemaan releasea ennen kuin tämä PR on yhdistetty.
+- **Skriptit ajetaan repon juuresta moduuleina** (`python -m putket.<nimi>`), ja testit kattavat saman
+  käynnistystavan.
+- **Työnkulkujen on kaaduttava virheeseen eikä peitettävä sitä.** Esimerkiksi `echo "$(komento)"` ei kaadu: sijoita
+  tulos muuttujaan (`x=$(komento)`) tai käytä `set -o pipefail`.
+- **Pilvijulkaisu (ADR 0005):** jäädytettyä dataa (`julkaisut/`) ei koskaan muuteta eikä poisteta. Arkiston
+  säilytysaika on `config/julkaisu.yaml`:ssa, ja sen on vastattava bucketin elinkaarisääntöä. Bucketin asetukset
+  muuttaa ylläpitäjä käsin, eikä kirjoittavaa admin-tunnusta lisätä. Vienti, tarkistus ja jäädytys kutsutaan pohjan
+  tagilla (`uses: …/vienti.yml@vX.Y.Z`), ei kopioina.
+- **Tietokanta (valinnainen, ADR 0009):** skeemaa muutetaan vain migraatioina PR:n kautta, ajettuja migraatioita ei
+  muuteta, ja putket käyttävät rajattuja rooleja, eivät pääkäyttäjätunnusta.
+- **Vain avoin data (valinnainen politiikka, ADR 0008):** jos projekti ottaa sen käyttöön, tunnuksia vaativia
+  rajapintoja ei käytetä, ja karttakuvat (WMS) näytetään QGISissa suoraan lähteestä tallentamatta.
 
 ## Kartografia
 
@@ -70,6 +96,29 @@ Tontista (~10 m, millimetritarkkuus) koko Suomeen (~1 200 km) ja joskus Eurooppa
 - Teemakartoissa normalisoi (per asukas, per km²): absoluuttiset määrät koropleetteinä johtavat harhaan.
 - Tekstit ja selitteet suomeksi, desimaalierotin pilkku, tuhaterotin välilyönti (1 234,5).
 - QGIS-tyylit tallennetaan `qgis/tyylit/<aineisto>.qml`.
+
+## QGIS MCP:n kautta (kaatumisten välttäminen)
+
+QGIS-MCP:n `execute_code` ajaa koodin QGISin pääsäikeessä, joten virheellinen kutsu kaataa koko ohjelman ja
+tallentamaton työ katoaa. Säännöt perustuvat todettuihin kaatumisiin (QGIS 4, Qt6):
+
+1. **Älä käytä osoitinta väliaikaisen olion sisään.** `constGet()` ja viittauksen palauttavat metodit (esim.
+   `textFormat()`) jäävät roikkumaan, kun Python vapauttaa väliaikaisen olion. Sido väliolio ensin muuttujaan ja
+   kopioi se: `p = f.geometry().pointOnSurface()`, `ls = QgsLegendStyle(lg.style(st)); tf = QgsTextFormat(ls.textFormat())`.
+   Geometriatesteissä käytä `QgsGeometry`-metodeja (`within`, `intersects`) GEOS-moottorin sijaan.
+2. **Älä poista asettelun selitteen mallista solmuja.** Rajaa selite näin: `lg.setAutoUpdateModel(False)` ja
+   `rootGroup().removeLayer(taso)`.
+3. **Yksi raskas muutos kutsua kohti, ja odota piirron loppumista.** Tyhjennä projekti ja lisää tasot eri kutsuissa,
+   ja kutsu `iface.mapCanvas().waitWhileRendering()` ennen `clear()`- ja `write()`-kutsua. Lisää taso suoraan oikeaan
+   kohtaan (`addMapLayer(taso, False)` ja `root.insertLayer(i, taso)`), älä siirrä tasoja `clone()`-ketjulla.
+4. **Ei verkkohakuja eikä pitkiä silmukoita QGISissa.** Hae ja laske aineisto pixin Pythonilla, kirjoita se
+   GeoPackageen ja lisää QGISiin valmis tiedosto.
+5. **Jos projektissa on tallentamatonta työtä**, ehdota tallennusta ennen riskialtista kutsua.
+6. **Versiot:** QGIS 3.x kaatuu, kun se lukee QGIS 4:llä tallennettuja projekteja ja asetteluja. Älä avaa niitä ilman
+   käyttöliittymää ajettavalla vanhemmalla QGISilla. Qt6:ssa enumit kirjoitetaan täysin nimettyinä
+   (`Qt.PenStyle.SolidLine`).
+7. `execute_code`-kutsujen nimiavaruus ei säily, joten tuo luokat jokaisessa kutsussa. Kuvakaappaus otetaan vasta
+   kutsujen `refreshAllLayers()` ja `waitWhileRendering()` jälkeen.
 
 ## Kun et ole varma
 
