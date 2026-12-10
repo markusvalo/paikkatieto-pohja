@@ -56,7 +56,8 @@ putket/                   Ajettavat putket (esimerkki: Helsingin rakennukset)
 tests/                    pytest, ei verkkoa
 qgis/                     Tasojen lataus URL:sta, Processing-tarkistus, tyylit
 web/index.html            MapLibre + PMTiles -katselin
-docs/adr/                 Arkkitehtuuripäätökset (CRS, merkistöt, tiedostomuodot, kirjaston jakelu, pilvijulkaisu)
+docs/adr/                 Arkkitehtuuripäätökset (CRS, merkistöt, tiedostomuodot, kirjaston jakelu, pilvijulkaisu,
+                          tuoterakenne, release-käytäntö; mallit: avoin data, tietokanta; pohja _pohja.md)
 docs/vaatimukset/         Vaatimusmäärittelyt (pohja: _pohja.md)
 docs/menetelmat/          Menetelmäkuvaukset lähdeviitteineen
 docs/release-tarkistuslista.md   Tarkistukset ennen jokaista releasea
