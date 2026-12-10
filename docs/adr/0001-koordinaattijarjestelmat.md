@@ -42,6 +42,12 @@ tarkistuksessa sallitaan 20 km kaistan yli (`crs.KAYTTOALUE_TOLERANSSI_M`), kosk
 käytännössä hieman kaistan ulkopuolellakin. Vaihtuneet akselit poikkeavat miljoonia metrejä, joten
 toleranssi ei heikennä niiden tunnistusta.
 
+Toleranssia laajempi ylitys on virhe. Projekti voi kuitenkin päättää nimetyn poikkeuksen, esimerkiksi
+kuntaa laajemman joukkoliikennealueen esittämisen paikallisessa GK-kaistassa. Silloin poikkeus kirjataan
+projektin ADR:iin ja välitetään kutsuun `crs.muunna(..., salli_kayttoalueen_ulkopuolelle=True)` ja
+`tarkistus.tarkista(..., salli_kayttoalueen_ulkopuolelle=True)`. Ylitys kirjataan varoituksena, ja
+akseli- ja aluetarkistukset tehdään silti.
+
 ## Seuraukset
 
 - Jokainen aineisto tarkistetaan (`paikka tarkista`) ennen analyysia ja vientiä.

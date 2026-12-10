@@ -92,3 +92,30 @@ def test_rajaus_vain_lahteen_jarjestelmassa() -> None:
     assert istunto.parametrit["bbox"] == "1,2,3,4"
     with pytest.raises(ValueError, match="EPSG:3879"):
         lahteet.hae(_lahde(), rajaus=(24.5, 60.1, 24.9, 60.3), rajaus_epsg=4326, istunto=istunto)
+
+
+SEKA_3D = """<?xml version="1.0" encoding="utf-8"?>
+<wfs:FeatureCollection xmlns:wfs="http://www.opengis.net/wfs" xmlns:gml="http://www.opengis.net/gml"
+ xmlns:GIS="http://www.tekla.com/schemas/GIS">
+ <gml:featureMember><GIS:Vesialueet><GIS:Aluetyyppi>Vesialue</GIS:Aluetyyppi>
+  <GIS:Geometry><gml:Polygon srsName="EPSG:3879"><gml:outerBoundaryIs><gml:LinearRing>
+   <gml:coordinates>25490000,6672000,1.5 25490100,6672000,1.5 25490100,6672100,1.5
+    25490000,6672000,1.5</gml:coordinates>
+  </gml:LinearRing></gml:outerBoundaryIs></gml:Polygon></GIS:Geometry>
+ </GIS:Vesialueet></gml:featureMember>
+ <gml:featureMember><GIS:Vesialueet><GIS:Aluetyyppi>Vesialue</GIS:Aluetyyppi>
+  <GIS:Geometry><gml:Point srsName="EPSG:3879">
+   <gml:coordinates>25490050,6672050,0.0</gml:coordinates></gml:Point></GIS:Geometry>
+ </GIS:Vesialueet></gml:featureMember>
+</wfs:FeatureCollection>"""
+
+
+def test_vain_2d_lukee_sekatyyppisen_3d_tason() -> None:
+    """Sekaisin 3D-alueita ja -pisteitä: GDAL ei lue tasoa, ellei Z:aa pudoteta (``vain_2d``)."""
+    from dataclasses import replace
+
+    lahde = replace(_lahde(), kokoelma="GIS:Vesialueet", vain_2d=True)
+    gdf = lahteet.hae(lahde, istunto=_Istunto(SEKA_3D))
+    assert gdf.geom_type.tolist() == ["Polygon", "Point"]
+    assert not gdf.has_z.any()
+    assert gdf.geometry.iloc[0].bounds == (25490000, 6672000, 25490100, 6672100)

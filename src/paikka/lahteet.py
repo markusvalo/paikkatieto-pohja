@@ -47,7 +47,9 @@ YRITYKSET = 4
 # wfs_gml: WFS 1.0.0 ja GML2 yhdellä pyynnöllä ilman sivutusta (palvelut, jotka eivät tarjoa GeoJSONia).
 # mcp: sijainniton MCP-palvelu (esim. arkistojen hakupalvelut), käytetään MCP-asiakkaalla, ei hae()-funktiolla.
 # wms: karttakuvapalvelu, jota vain QGIS lukee; putket eivät hae siitä dataa. Kirjataan rekisteriin lisenssin vuoksi.
-type LahdeTyyppi = Literal["ogc_api_features", "wfs", "wfs_gml", "tiedosto", "mcp", "wms"]
+# gtfs: joukkoliikenteen GTFS-paketti (zip), jonka putki lataa ja käsittelee itse; ei hae()-funktiolla.
+# osm_pbf: OpenStreetMap-ote (.osm.pbf), jonka putki lataa ja käsittelee itse; ei hae()-funktiolla.
+type LahdeTyyppi = Literal["ogc_api_features", "wfs", "wfs_gml", "tiedosto", "mcp", "wms", "gtfs", "osm_pbf"]
 SIJAINNITTOMAT: frozenset[str] = frozenset({"mcp"})  # tyypit, joilla ei ole koordinaattijärjestelmää
 type Rajaus = tuple[float, float, float, float]
 
@@ -69,6 +71,7 @@ class Lahde:
     api_avain_parametri: str = "api-key"
     huom: str = ""
     lisaparametrit: dict[str, str] = field(default_factory=dict)
+    vain_2d: bool = False  # wfs_gml: Z-koordinaatit pudotetaan ennen lukua (GDAL ei lue sekatyyppistä 3D-tasoa)
 
 
 class _Istunto(Protocol):
@@ -204,9 +207,28 @@ _SRSNAME = re.compile(rb'srsName="([^"]*?(?:EPSG:|epsg\.xml#|EPSG::|/EPSG/0/)(\d
 _SCHEMALOCATION = re.compile(rb'\sxsi:schemaLocation="[^"]*"')
 
 
+_KOORDINAATIT = re.compile(rb"<gml:coordinates([^>]*)>([^<]*)</gml:coordinates>")
+
+
+def _pudota_z(data: bytes) -> bytes:
+    """Poista GML2:n ``<gml:coordinates>``-tupleista kolmas koordinaatti (x,y,z → x,y).
+
+    GDAL ilmoittaa tason, jossa on sekaisin esim. 3D-alueita ja -pisteitä, tyypiksi 2.5D Unknown, jota
+    pyogrio ei lue. Kaksiulotteisena sama taso luetaan sekatyyppisenä.
+    """
+
+    def kaksiulotteinen(osuma: re.Match[bytes]) -> bytes:
+        tuplet = b" ".join(b",".join(t.split(b",")[:2]) for t in osuma.group(2).split())
+        return b"<gml:coordinates" + osuma.group(1) + b">" + tuplet + b"</gml:coordinates>"
+
+    return _KOORDINAATIT.sub(kaksiulotteinen, data)
+
+
 def _wfs_gml(lahde: Lahde, istunto: _Istunto, rajaus: Rajaus | None, rajaus_epsg: int | None) -> gpd.GeoDataFrame:
     """Hae WFS 1.0.0 -taso GML2-muodossa yhdellä pyynnöllä.
 
+    Palvelu voi rajata yhden vastauksen kohdemäärän; suuret tasot haetaan siksi rajauksittain (``rajaus``).
+    Jos lähteellä on ``vain_2d``, Z-koordinaatit pudotetaan ennen lukua.
     srsName-arvot muutetaan muotoon ``EPSG:<koodi>``, jotta GDAL ei yritä hakea määritelmää verkosta,
     ja XSD-viittaus poistetaan, jotta kenttätyypit päätellään aina samalla tavalla aineistosta.
     Koordinaattijärjestelmän on oltava sama kuin rekisterissä, muuten haku keskeytetään (ei arvausta).
@@ -243,6 +265,8 @@ def _wfs_gml(lahde: Lahde, istunto: _Istunto, rajaus: Rajaus | None, rajaus_epsg
         )
     data = _SRSNAME.sub(f'srsName="EPSG:{lahde.epsg}"'.encode(), data)
     data = _SCHEMALOCATION.sub(b"", data, count=1)
+    if lahde.vain_2d:
+        data = _pudota_z(data)
     if b"featureMember" not in data:
         return gpd.GeoDataFrame(geometry=[], crs=lahde.epsg)
     gdf = gpd.read_file(io.BytesIO(data))
@@ -421,7 +445,7 @@ def hae(
     jäljittää lähteeseen.
 
     Raises:
-        ValueError: Jos lähde ei ole haettava paikkatietolähde (``mcp``, ``wms``).
+        ValueError: Jos lähde ei ole haettava paikkatietolähde (``mcp``, ``wms``, ``gtfs``, ``osm_pbf``).
         RuntimeError: Jos palvelu palauttaa virheen.
     """
     if lahde.tyyppi in SIJAINNITTOMAT or lahde.epsg is None:
@@ -430,6 +454,10 @@ def hae(
         raise ValueError(
             f"Lähde '{lahde.id}' on karttakuvapalvelu (WMS), josta ei haeta kohteita – vain QGIS lukee sen."
         )
+    if lahde.tyyppi == "gtfs":
+        raise ValueError(f"Lähde '{lahde.id}' on GTFS-paketti – putki lataa ja käsittelee sen itse.")
+    if lahde.tyyppi == "osm_pbf":
+        raise ValueError(f"Lähde '{lahde.id}' on OSM-ote – putki lataa ja käsittelee sen itse.")
     if lahde.kokoelma and re.search(r"\{\w+\}", lahde.kokoelma):
         raise ValueError(
             f"Lähteen {lahde.id} kokoelmassa on paikkamerkki ({lahde.kokoelma}). Täydennä se: lahteet.taydenna()."

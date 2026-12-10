@@ -216,3 +216,14 @@ def test_lisaparametrit_valitetaan_wfs_hakuun() -> None:
     )
     lahteet.hae(lahde, istunto=istunto)
     assert istunto.params["sortBy"] == "id" and istunto.params["cql_filter"] == "kunta='091'"
+
+
+@pytest.mark.parametrize(("tyyppi", "viesti"), [("gtfs", "GTFS-paketti"), ("osm_pbf", "OSM-ote")])
+def test_putken_kasittelemia_paketteja_ei_haeta_kohteina(tyyppi: str, viesti: str) -> None:
+    """GTFS-paketin ja OSM-otteen lataa ja käsittelee putki itse, ei lahteet.hae()."""
+    lahde = lahteet.Lahde(
+        id="paketti", nimi="Paketti", tyyppi=tyyppi, url="https://example.org/a", lisenssi="CC BY 4.0",
+        attribuutio="Testi", epsg=4326,
+    )  # fmt: skip
+    with pytest.raises(ValueError, match=viesti):
+        lahteet.hae(lahde)

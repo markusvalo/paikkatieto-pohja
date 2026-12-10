@@ -2,9 +2,12 @@
 # Agentti ja putket lukevat tämän – älä kovakoodaa URL-osoitteita skripteihin.
 #
 # Kentät:
-#   nimi, tyyppi (ogc_api_features | wfs | wfs_gml | tiedosto | mcp | wms), url, epsg, lisenssi, attribuutio
+#   nimi, tyyppi (ogc_api_features | wfs | wfs_gml | tiedosto | mcp | wms | gtfs | osm_pbf), url, epsg,
+#   lisenssi, attribuutio
 #   (wfs_gml: WFS 1.0.0 / GML2 ilman sivutusta, palveluille, jotka eivät tarjoa GeoJSONia;
-#    mcp: sijainniton MCP-palvelu, ei epsg:tä; wms: karttakuva vain QGISiin, putket eivät hae siitä)
+#    mcp: sijainniton MCP-palvelu, ei epsg:tä; wms: karttakuva vain QGISiin, putket eivät hae siitä;
+#    gtfs ja osm_pbf: GTFS-paketti tai OpenStreetMap-ote, jonka putki lataa ja käsittelee itse)
+#   vain_2d         wfs_gml: pudota Z-koordinaatit ennen lukua (sekatyyppinen 3D-taso, jota GDAL ei lue)
 #   kokoelma        OGC API -kokoelma tai WFS-tason nimi (typeNames); vaihtuva osa paikkamerkkinä
 #                   ({vuosi}, {jakso}), jonka putki täydentää: lahteet.taydenna()
 #   lisaparametrit  lisäparametrit hakuun, esim. {sortBy: id, cql_filter: "kunta='091'"}. GeoServerin
