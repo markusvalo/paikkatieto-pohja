@@ -52,6 +52,7 @@ def tarkista(
     alue: Literal["suomi", "eurooppa"] | None = "suomi",
     pakolliset: Iterable[str] = (),
     sallitut_epsg: frozenset[int] = SALLITUT_EPSG,
+    salli_kayttoalueen_ulkopuolelle: bool = False,
 ) -> list[Ongelma]:
     """Aja kaikki tarkistukset ja palauta havaitut ongelmat.
 
@@ -60,6 +61,8 @@ def tarkista(
         alue: Alue, jolla aineiston on oltava (None = ei tarkistusta).
         pakolliset: Sarakkeet, joiden on oltava olemassa eikä niissä saa olla tyhjiä.
         sallitut_epsg: Hyväksytyt koordinaattijärjestelmät.
+        salli_kayttoalueen_ulkopuolelle: Järjestelmän käyttöalueen ylitys on varoitus eikä virhe
+            (ADR:ssä kirjattu poikkeus, ks. ``crs.muunna``). Alue- ja akselitarkistus tehdään silti.
     """
     ongelmat: list[Ongelma] = []
 
@@ -77,7 +80,9 @@ def tarkista(
                     "virhe", "crs_ei_sallittu", f"EPSG:{epsg} ({gdf.crs.name}) ei ole sallittu: {sorted(sallitut_epsg)}"
                 )
             )
-        elif not crs_mod.on_kayttoalueella(gdf):
+        elif not crs_mod.on_kayttoalueella(gdf) and not (
+            salli_kayttoalueen_ulkopuolelle and alue is not None and _alueella(gdf, alue)
+        ):
             vihje = (
                 " Akselit ovat todennäköisesti väärin päin – käytä crs.korjaa_akselit_tarvittaessa()."
                 if crs_mod.on_kayttoalueella(crs_mod.vaihda_akselit(gdf))
@@ -86,6 +91,14 @@ def tarkista(
             ongelmat.append(
                 Ongelma(
                     "virhe", "kayttoalueen_ulkopuolella", f"Koordinaatit eivät ole EPSG:{epsg}:n käyttöalueella.{vihje}"
+                )
+            )
+        elif not crs_mod.on_kayttoalueella(gdf):
+            ongelmat.append(
+                Ongelma(
+                    "varoitus",
+                    "kayttoalueen_ulkopuolella_sallittu",
+                    f"Aineisto ulottuu EPSG:{epsg}:n käyttöalueen ulkopuolelle (sallittu poikkeus).",
                 )
             )
         elif alue is not None:
@@ -155,3 +168,8 @@ def varmista(ongelmat: Sequence[Ongelma]) -> None:
     virheet = [o for o in ongelmat if o.vakavuus == "virhe"]
     if virheet:
         raise TarkistusVirhe(virheet)
+
+
+def _alueella(gdf: gpd.GeoDataFrame, alue: Literal["suomi", "eurooppa"]) -> bool:
+    """Onko aineisto alueen rajoissa (lon/lat, toleranssilla)."""
+    return crs_mod._sisalla(crs_mod.rajat_lonlat(gdf), crs_mod.ALUEET[alue], crs_mod.ALUE_TOLERANSSI_ASTE)

@@ -58,3 +58,13 @@ def test_mojibake_on_virhe(tontti: gpd.GeoDataFrame) -> None:
 
 def test_tyhja_aineisto() -> None:
     assert _koodit(tarkistus.tarkista(gpd.GeoDataFrame(geometry=[], crs=3067))) == {"tyhja"}
+
+
+def test_kayttoalueen_ylitys_sallitulla_poikkeuksella() -> None:
+    """Ylitys on varoitus, mutta väärät akselit ja alueen ulkopuoliset koordinaatit ovat yhä virheitä."""
+    siuntio = gpd.GeoDataFrame(geometry=[Point(24.0335, 60.1386)], crs=4326).to_crs(3879)
+    assert "kayttoalueen_ulkopuolella" in _koodit(tarkistus.tarkista(siuntio))
+    sallittu = tarkistus.tarkista(siuntio, salli_kayttoalueen_ulkopuolelle=True)
+    assert [(o.vakavuus, o.koodi) for o in sallittu] == [("varoitus", "kayttoalueen_ulkopuolella_sallittu")]
+    vaarin = tarkistus.tarkista(crs.vaihda_akselit(siuntio), salli_kayttoalueen_ulkopuolelle=True)
+    assert "kayttoalueen_ulkopuolella" in _koodit(vaarin)

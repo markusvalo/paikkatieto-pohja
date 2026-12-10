@@ -80,3 +80,18 @@ def test_gk25_kaistan_reuna_hyvaksytaan() -> None:
     reuna = _piste((24.33, 60.2)).to_crs(3879)
     assert crs.on_kayttoalueella(reuna)
     assert crs.korjaa_akselit_tarvittaessa(reuna) is reuna
+
+
+# Siuntion asema (24,03° itää) on noin 26 km GK25-kaistan länsireunan ulkopuolella.
+SIUNTIO_LONLAT = (24.0335, 60.1386)
+
+
+def test_gk25_kaistan_ulkopuolelle_sallitulla_poikkeuksella(caplog: pytest.LogCaptureFixture) -> None:
+    """Nimetty poikkeus (esim. kuntaa laajempi alue paikallisessa GK-kaistassa) kirjataan varoituksena."""
+    with pytest.raises(ValueError, match="GK25FIN kattaa"):
+        crs.muunna(_piste(SIUNTIO_LONLAT), "gk25")
+    tulos = crs.muunna(_piste(SIUNTIO_LONLAT), "gk25", salli_kayttoalueen_ulkopuolelle=True)
+    assert tulos.crs.to_epsg() == 3879
+    x, y = tulos.geometry.iloc[0].x, tulos.geometry.iloc[0].y
+    assert 25_440_000 < x < 25_450_000 and 6_660_000 < y < 6_680_000
+    assert "sallittu poikkeus" in caplog.text

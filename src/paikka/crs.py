@@ -191,8 +191,15 @@ def korjaa_akselit_tarvittaessa(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     )
 
 
-def muunna(gdf: gpd.GeoDataFrame, kohde: str | int | CrsProfiili) -> gpd.GeoDataFrame:
+def muunna(
+    gdf: gpd.GeoDataFrame, kohde: str | int | CrsProfiili, salli_kayttoalueen_ulkopuolelle: bool = False
+) -> gpd.GeoDataFrame:
     """Muunna aineisto toiseen järjestelmään ja tarkista tulos.
+
+    Args:
+        salli_kayttoalueen_ulkopuolelle: Hyväksy tulos, joka ulottuu kohdejärjestelmän käyttöalueen
+            ulkopuolelle (kirjataan varoituksena). Vain ylläpitäjän päättämille, ADR:ssä kirjatuille
+            poikkeuksille (esim. kuntaa laajempi joukkoliikennealue paikallisessa GK-kaistassa).
 
     Raises:
         ValueError: Jos lähtöaineistolla ei ole CRS:ää tai tulos on käyttöalueen ulkopuolella.
@@ -202,6 +209,13 @@ def muunna(gdf: gpd.GeoDataFrame, kohde: str | int | CrsProfiili) -> gpd.GeoData
     tulos = gdf.to_crs(kohdeprofiili.epsg)
     if not tulos.empty and not on_kayttoalueella(tulos):
         lonlat = rajat_lonlat(gdf)
+        if salli_kayttoalueen_ulkopuolelle:
+            logger.warning(
+                "Aineisto (lon/lat %s) ulottuu %s-järjestelmän käyttöalueen ulkopuolelle – sallittu poikkeus.",
+                tuple(round(float(v), 3) for v in lonlat),
+                kohdeprofiili.nimi,
+            )
+            return tulos
         raise ValueError(
             f"Aineisto (lon/lat {tuple(round(v, 3) for v in lonlat)}) on {kohdeprofiili.nimi}-"
             f"järjestelmän käyttöalueen ulkopuolella. GK25FIN kattaa vain 24,5–25,5° itää; "
