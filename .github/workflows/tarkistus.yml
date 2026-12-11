@@ -48,6 +48,9 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ADMIN_READ_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_ADMIN_READ_SECRET_ACCESS_KEY }}
       AWS_DEFAULT_REGION: auto
+      # AWS CLI:n omat uudelleenyritykset; lisäksi paikka.r2 yrittää koko kutsua uudelleen (#46).
+      AWS_RETRY_MODE: adaptive
+      AWS_MAX_ATTEMPTS: "5"
       AWS_REQUEST_CHECKSUM_CALCULATION: when_required
       AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
     steps:
@@ -78,12 +81,12 @@ jobs:
 
       - name: Lue elinkaarisäännöt ja versioluettelot
         run: |
-          if ! aws s3api get-bucket-lifecycle-configuration --bucket "$R2_BUCKET" --endpoint-url "$R2_ENDPOINT" \
+          if ! python -m paikka.r2 s3api get-bucket-lifecycle-configuration --bucket "$R2_BUCKET" --endpoint-url "$R2_ENDPOINT" \
                > elinkaari.json 2> virhe.txt; then
             if grep -q NoSuchLifecycleConfiguration virhe.txt; then echo "{}" > elinkaari.json
             else cat virhe.txt; echo "::error::Elinkaarisääntöjen luku epäonnistui (onko tunnus Admin Read only?)"; exit 1; fi
           fi
-          aws s3api list-objects-v2 --bucket "$R2_BUCKET" --endpoint-url "$R2_ENDPOINT" \
+          python -m paikka.r2 s3api list-objects-v2 --bucket "$R2_BUCKET" --endpoint-url "$R2_ENDPOINT" \
             --query "Contents[?ends_with(Key, '/versiot.json')].Key" --output json > luettelot.json
 
       - name: Vertaa odotettuun

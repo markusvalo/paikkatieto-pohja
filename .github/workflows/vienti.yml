@@ -57,6 +57,9 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       AWS_DEFAULT_REGION: auto
+      # AWS CLI:n omat uudelleenyritykset; lisäksi paikka.r2 yrittää koko kutsua uudelleen (#46).
+      AWS_RETRY_MODE: adaptive
+      AWS_MAX_ATTEMPTS: "5"
       # Uudet AWS CLI -versiot lisäävät oletuksena tarkistussummaotsakkeita; R2:lle vain tarvittaessa.
       AWS_REQUEST_CHECKSUM_CALCULATION: when_required
       AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
@@ -98,7 +101,7 @@ jobs:
       - name: Lataa aiemmat versioluettelot
         run: |
           mkdir -p edelliset
-          aws s3 sync "s3://${R2_BUCKET}/" edelliset/ --endpoint-url "$R2_ENDPOINT" \
+          python -m paikka.r2 s3 sync "s3://${R2_BUCKET}/" edelliset/ --endpoint-url "$R2_ENDPOINT" \
             --exclude "*" --include "*/versiot.json" --exclude "arkisto/*" --no-progress
 
       - name: Valmistele versio
@@ -121,9 +124,9 @@ jobs:
           for tuote in dist/*/; do
             nimi=$(basename "$tuote")
             b="s3://${R2_BUCKET}"
-            aws s3 cp "${tuote}${VERSIO}/" "${b}/arkisto/${nimi}/${VERSIO}/" --recursive --endpoint-url "$R2_ENDPOINT" --no-progress
-            aws s3 sync "${tuote}${VERSIO}/" "${b}/${nimi}/uusin/" --delete --endpoint-url "$R2_ENDPOINT" --no-progress
-            aws s3 cp "${tuote}versiot.json" "${b}/${nimi}/versiot.json" --endpoint-url "$R2_ENDPOINT" --no-progress
+            python -m paikka.r2 s3 cp "${tuote}${VERSIO}/" "${b}/arkisto/${nimi}/${VERSIO}/" --recursive --endpoint-url "$R2_ENDPOINT" --no-progress
+            python -m paikka.r2 s3 sync "${tuote}${VERSIO}/" "${b}/${nimi}/uusin/" --delete --endpoint-url "$R2_ENDPOINT" --no-progress
+            python -m paikka.r2 s3 cp "${tuote}versiot.json" "${b}/${nimi}/versiot.json" --endpoint-url "$R2_ENDPOINT" --no-progress
             echo "### ${nimi}: versio ${VERSIO}" >> "$GITHUB_STEP_SUMMARY"
             echo "- QGIS: \`/vsis3/${R2_BUCKET}/${nimi}/uusin/\`" >> "$GITHUB_STEP_SUMMARY"
             echo "- Arkisto: \`arkisto/${nimi}/${VERSIO}/\`" >> "$GITHUB_STEP_SUMMARY"
@@ -134,7 +137,7 @@ jobs:
             [ -d "dist/${nimi}" ] || echo "### ${nimi}: ei muutoksia, uutta versiota ei tehty" >> "$GITHUB_STEP_SUMMARY"
           done
           # Katalogi viimeisenä: se viittaa vain jo lähetettyihin versioihin.
-          aws s3 cp dist/katalogi.json "s3://${R2_BUCKET}/katalogi.json" --endpoint-url "$R2_ENDPOINT" --no-progress
+          python -m paikka.r2 s3 cp dist/katalogi.json "s3://${R2_BUCKET}/katalogi.json" --endpoint-url "$R2_ENDPOINT" --no-progress
           echo "- Katalogi: \`katalogi.json\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Ilmoita epäonnistumisesta

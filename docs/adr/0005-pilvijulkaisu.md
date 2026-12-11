@@ -41,9 +41,14 @@ pohjasta luotuihin projekteihin, jotta lukija (QGIS-plugin) ei tarvitse projekti
 - **Tunnukset:** CI:llä luku- ja kirjoitustunnus vain projektin bucketiin, QGISilla lukutunnus.
   Elinkaarisääntöjen tarkistus käyttää asetusten lukutunnusta. Kirjoittavaa admin-tunnusta ei käytetä,
   koska sitä ei voi rajata yhteen bucketiin, joten bucketin asetukset muuttaa ylläpitäjä käsin.
+- **Tilapäiset R2-virheet** (#46): työnkulut ajavat jokaisen `aws s3`- ja `aws s3api`-kutsun
+  `paikka.r2`:n kautta. Se yrittää tilapäisen virheen jälkeen uudelleen enintään kolme kertaa (30, 60 ja 120 s)
+  ja kaatuu sen jälkeen. Pysyviä virheitä (puuttuva kohde, oikeudet) ja Python-vaiheita ei yritetä uudelleen,
+  jotta repo- ja datavirheet kaatavat ajon heti. Kutsut ovat toistettavia, ja katalogi lähetetään viimeisenä.
 - **Valvonta:** `paikka.elinkaari` vertaa bucketin elinkaarisääntöjä asetuksiin, koska ne muutetaan käsin.
 - **Toteutus kirjastossa:** `paikka.julkaisu` (valmistelu ja katalogi), `paikka.jaadytys` (jäädytyssuunnitelma),
-  `paikka.kopiot` (kopioiden vertailu) ja `paikka.elinkaari` (sääntöjen tarkistus). Kolme viimeistä eivät
+  `paikka.kopiot` (kopioiden vertailu), `paikka.elinkaari` (sääntöjen tarkistus) ja `paikka.r2` (uudelleenyritys).
+  Neljä viimeistä eivät
   tarvitse geopandasia, joten ne toimivat työnkulussa kevyellä asennuksella.
 
 ## Hylätyt vaihtoehdot
