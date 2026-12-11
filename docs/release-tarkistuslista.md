@@ -18,6 +18,7 @@ Jokainen tiedosto luetaan kokonaan ja verrataan toteutukseen, eikä tarkistus ra
   - rakenne, tuotteet (tila, kohdemäärät ja päivämäärä), ajot, tunnukset ja salaisuudet ovat ajan tasalla
   - vianetsintään on lisätty releasen aikana kohdatut virheet ratkaisuineen
   - *Tehtävät ja releaset* vastaa milestoneja
+  - rakenne seuraa mallia `docs/README-malli.md` (pohjasta luoduissa projekteissa)
 - [ ] **CLAUDE.md:** säännöt vastaavat nykyistä työtapaa ja rakennetta. Ristiriitaiset tai vanhentuneet ohjeet on poistettu.
 - [ ] **docs/arkkitehtuuri.md** (jos on): kaaviot ja taulukot vastaavat nykyisiä osia, tietovirtoja, polkuja ja tunnuksia.
 - [ ] **docs/adr/:** releasen aikana tehdyt arkkitehtuuripäätökset on kirjattu (uusi ADR tai päivitys). Vanhentuneet päätökset merkitään korvatuiksi, ei poisteta.
