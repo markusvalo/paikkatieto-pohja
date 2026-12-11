@@ -50,6 +50,9 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       AWS_DEFAULT_REGION: auto
+      # AWS CLI:n omat uudelleenyritykset; lisäksi paikka.r2 yrittää koko kutsua uudelleen (#46).
+      AWS_RETRY_MODE: adaptive
+      AWS_MAX_ATTEMPTS: "5"
       AWS_REQUEST_CHECKSUM_CALCULATION: when_required
       AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
       GH_TOKEN: ${{ github.token }}
@@ -82,19 +85,22 @@ jobs:
         # Jos kansiossa on dataa ilman sitä, aiempi ajo keskeytyi: puuttuvat tiedostot täydennetään,
         # ja olemassa olevien on vastattava lähdettä (paikka.kopiot). Mitään ei korvata.
         run: |
-          if aws s3api head-object --bucket "$R2_BUCKET" --key "julkaisut/${VERSIO}/julkaisu.json" \
+          if python -m paikka.r2 s3api head-object --bucket "$R2_BUCKET" --key "julkaisut/${VERSIO}/julkaisu.json" \
               --endpoint-url "$R2_ENDPOINT" > /dev/null 2>&1; then
             echo "::error::julkaisut/${VERSIO}/ on jo jäädytetty. Jäädytettyä releasea ei muuteta – tee uusi versio."
             exit 1
           fi
-          if aws s3 ls "s3://${R2_BUCKET}/julkaisut/${VERSIO}/" --endpoint-url "$R2_ENDPOINT" | grep -q .; then
+          # `aws s3 ls` päättyy tyhjällä kansiolla koodiin 1, mikä näyttäisi uudelleenyritettävältä virheeltä.
+          osat=$(python -m paikka.r2 s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix "julkaisut/${VERSIO}/" \
+            --max-items 1 --endpoint-url "$R2_ENDPOINT" --query 'length(Contents || `[]`)' --output text)
+          if [ "$osat" != "0" ]; then
             echo "::warning::julkaisut/${VERSIO}/ on keskeneräinen (ei julkaisu.json). Täydennetään puuttuvat tiedostot."
           fi
 
       - name: Lataa versioluettelot
         run: |
           mkdir -p luettelot
-          aws s3 sync "s3://${R2_BUCKET}/" luettelot/ --endpoint-url "$R2_ENDPOINT" \
+          python -m paikka.r2 s3 sync "s3://${R2_BUCKET}/" luettelot/ --endpoint-url "$R2_ENDPOINT" \
             --exclude "*" --include "*/versiot.json" --exclude "arkisto/*" --exclude "julkaisut/*" \
             --include "julkaisut/*/julkaisu.json" --no-progress  # edellinen release: muuttumattomat viittaavat siihen
 
@@ -110,7 +116,7 @@ jobs:
         # x-amz-tagging-directive: REPLACE (ei tuettu).
         run: |
           listaa() {
-            aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix "$1" --endpoint-url "$R2_ENDPOINT" --output json
+            python -m paikka.r2 s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix "$1" --endpoint-url "$R2_ENDPOINT" --output json
           }
           maara() {
             python -c 'import json,sys; t=open(sys.argv[1],encoding="utf-8").read().strip(); print(len((json.loads(t) if t else {}).get("Contents") or []))' "$1"
@@ -124,7 +130,7 @@ jobs:
               listaa "$lahde" > lahde.json
               tuote="${varalahde%/uusin/}"
               varmista_versio() {
-                aws s3api get-object --bucket "$R2_BUCKET" --key "${tuote}/versiot.json" versio_nyt.json --endpoint-url "$R2_ENDPOINT" > /dev/null
+                python -m paikka.r2 s3api get-object --bucket "$R2_BUCKET" --key "${tuote}/versiot.json" versio_nyt.json --endpoint-url "$R2_ENDPOINT" > /dev/null
                 nyt=$(python -c 'import json,sys; print(json.load(open(sys.argv[1],encoding="utf-8"))[0]["versio"])' versio_nyt.json)
                 [ "$nyt" = "$dataversio" ] || { echo "::error::${tuote}: uusin vaihtui kesken jäädytyksen (${dataversio} → ${nyt}). Aja jäädytys uudelleen."; exit 1; }
               }
@@ -137,7 +143,7 @@ jobs:
             echo "${lahde} → ${kohde}: kopioitavana $(wc -l < puuttuvat.txt) tiedostoa"
             while IFS= read -r nimi; do
               echo "kopioidaan ${lahde}${nimi} → ${kohde}${nimi}"
-              aws s3api copy-object --bucket "$R2_BUCKET" --copy-source "${R2_BUCKET}/${lahde}${nimi}" \
+              python -m paikka.r2 s3api copy-object --bucket "$R2_BUCKET" --copy-source "${R2_BUCKET}/${lahde}${nimi}" \
                 --key "${kohde}${nimi}" --endpoint-url "$R2_ENDPOINT" > /dev/null
             done < puuttuvat.txt
             listaa "$kohde" > kohde.json
@@ -146,16 +152,16 @@ jobs:
           done < kopiot.tsv
           # Katalogin tilannekuva (nimet ja kuvaukset jäädytyshetkeltä), jos bucketissa on katalogi.
           # Listaus kaatuu yhteysvirheeseen; tyhjä tulos tarkoittaa vain, ettei katalogia vielä ole.
-          katalogi=$(aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix katalogi.json --endpoint-url "$R2_ENDPOINT" \
+          katalogi=$(python -m paikka.r2 s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix katalogi.json --endpoint-url "$R2_ENDPOINT" \
             --query "Contents[?Key=='katalogi.json'].Key" --output text)
-          kuva=$(aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix "julkaisut/${VERSIO}/katalogi.json" \
+          kuva=$(python -m paikka.r2 s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix "julkaisut/${VERSIO}/katalogi.json" \
             --endpoint-url "$R2_ENDPOINT" --query "Contents[].Key" --output text)
           # Täydennysajossa jo kopioitua tilannekuvaa ei korvata (jäädytettyä ei muuteta).
           if [ "$katalogi" = "katalogi.json" ] && [ "$kuva" != "julkaisut/${VERSIO}/katalogi.json" ]; then
-            aws s3api copy-object --bucket "$R2_BUCKET" --copy-source "${R2_BUCKET}/katalogi.json" \
+            python -m paikka.r2 s3api copy-object --bucket "$R2_BUCKET" --copy-source "${R2_BUCKET}/katalogi.json" \
               --key "julkaisut/${VERSIO}/katalogi.json" --endpoint-url "$R2_ENDPOINT" > /dev/null
           fi
-          aws s3 cp tulos/julkaisu.json "s3://${R2_BUCKET}/julkaisut/${VERSIO}/julkaisu.json" \
+          python -m paikka.r2 s3 cp tulos/julkaisu.json "s3://${R2_BUCKET}/julkaisut/${VERSIO}/julkaisu.json" \
             --endpoint-url "$R2_ENDPOINT" --no-progress
 
       - name: Lisää jäädytetty data releasen kuvaukseen

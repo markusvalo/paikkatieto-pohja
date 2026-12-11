@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -61,10 +62,21 @@ def test_jaadytys_kopioi_r2_yhteensopivasti() -> None:
     koodi = _koodi("jaadytys.yml")
     assert "s3api copy-object" in koodi
     assert "--copy-props" not in koodi
-    assert 'aws s3 cp "s3://' not in koodi
+    assert 's3 cp "s3://' not in koodi
 
 
 def test_kaatuvat_virheeseen() -> None:
     """Komennon tulos sijoitetaan muuttujaan tai putki ajetaan pipefaililla, ettei virhe peity."""
     assert "versio=$(python -m paikka.julkaisu" in _koodi("vienti.yml")
     assert "set -o pipefail" in _koodi("tarkistus.yml")
+
+
+@pytest.mark.parametrize("nimi", UUDELLEENKAYTETTAVAT)
+def test_r2_kutsut_uudelleenyrityksen_kautta(nimi: str) -> None:
+    """Jokainen R2-kutsu kulkee paikka.r2:n kautta, Python-vaiheet eivät (#46)."""
+    koodi = _koodi(nimi)
+    assert re.search(r"\baws s3(api)? ", koodi) is None
+    assert "python -m paikka.r2 s3" in koodi
+    assert "paikka.r2 python" not in koodi and "paikka.r2 -m" not in koodi
+    env = next(iter(_lue(nimi)["jobs"].values()))["env"]
+    assert env["AWS_RETRY_MODE"] == "adaptive" and int(env["AWS_MAX_ATTEMPTS"]) >= 3
