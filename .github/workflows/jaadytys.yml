@@ -6,8 +6,8 @@
 # Juuren katalogi.json kopioidaan tilannekuvaksi julkaisut/<versio>/katalogi.json.
 #
 # Kutsu projektista release-tapahtumasta (ks. jaadytys-esimerkki.yml):
-#   uses: markusvalo/paikkatieto-pohja/.github/workflows/jaadytys.yml@v0.3.0
-#   with: { pohja: v0.3.0, bucket: <bucket>, versio: <releasen tagi> }
+#   uses: markusvalo/paikkatieto-pohja/.github/workflows/jaadytys.yml@v0.3.1
+#   with: { pohja: v0.3.1, bucket: <bucket>, versio: <releasen tagi> }
 #   secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
 # Kutsuvalla työnkululla on oltava permissions: contents: write (releasen kuvaus) ja issues: write.
 name: Jäädytä release (uudelleenkäytettävä)

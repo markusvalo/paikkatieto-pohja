@@ -1,7 +1,7 @@
 # Esimerkki pohjan uudelleenkäytettävän työnkulun kutsusta. Pohjassa kutsutaan saman commitin työnkulkua.
 # Pohjasta luodussa projektissa kiinnitä tagiin ja poista pohjan uudelleenkäytettävien työnkulkujen kopiot:
-#   uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.3.0
-#   with: pohja: v0.3.0
+#   uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.3.1
+#   with: pohja: v0.3.1
 # Ajo ohitetaan, jos muuttujaa R2_BUCKET ei ole asetettu (Settings → Secrets and variables → Actions → Variables).
 # Salaisuudet: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (kirjoitusoikeus vain tähän bucketiin).
 name: Vienti

@@ -135,9 +135,9 @@ eikä kopioi niitä ([ADR 0004](docs/adr/0004-kirjaston-jakelu.md)):
 jobs:
   vienti:
     if: ${{ vars.R2_BUCKET != '' && github.event.workflow_run.conclusion == 'success' }}
-    uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.3.0
+    uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.3.1
     with:
-      pohja: v0.3.0 # sama tagi: kirjasto asennetaan samasta versiosta
+      pohja: v0.3.1 # sama tagi: kirjasto asennetaan samasta versiosta
       bucket: ${{ vars.R2_BUCKET }}
       ajo: ${{ github.event.workflow_run.id }}
     secrets:
@@ -162,7 +162,8 @@ projektissa vaihda ne tagiin kuten yllä ja poista `vienti.yml`, `tarkistus.yml`
 **Bucketin elinkaarisääntö** tehdään käsin: etuliite `arkisto/`, poisto `sailytys_paivaa` päivän jälkeen. Muita
 poistavia sääntöjä ei tarvita.
 
-**Vianetsintä:** epäonnistunut ajo avaa issuen. *Vienti* kaatuu, jos tunnukset puuttuvat tai tilin tunnus on väärän
+**Vianetsintä:** epäonnistunut ajo avaa issuen. Tilapäiset R2-virheet (esim. `409 Conflict`) yritetään
+uudelleen enintään kolme kertaa (`paikka.r2`, ADR 0005); varoitukset näkyvät ajon lokissa. *Vienti* kaatuu, jos tunnukset puuttuvat tai tilin tunnus on väärän
 muotoinen. *Tarkista bucket* kaatuu, jos säilytysaika poikkeaa asetuksista tai sääntö osuisi suojattuihin
 avaimiin. *Jäädytä release* ei koskaan korvaa jäädytettyä dataa: keskeytynyt ajo täydennetään ajamalla se
 uudelleen samalla versiolla, ja jo valmis jäädytys (`julkaisu.json` olemassa) kaatuu tarkoituksella.
@@ -192,12 +193,12 @@ käyttää sitä riippuvuutena release-tagilla eikä pidä omaa kopiota:
 1. `pixi.toml`:
    ```toml
    [pypi-dependencies]
-   paikka = { git = "https://github.com/markusvalo/paikkatieto-pohja", tag = "v0.3.0" }
+   paikka = { git = "https://github.com/markusvalo/paikkatieto-pohja", tag = "v0.3.1" }
    ```
 2. Poista projektista `src/paikka/`, kirjaston testit (`tests/test_capabilities.py`, `test_cli.py`,
    `test_crs.py`, `test_kiinteisto.py`, `test_lahteet.py`, `test_mcp.py`, `test_merkisto.py`,
    `test_tarkistus.py`, `test_tilastot.py`, `test_vienti.py`, `test_wfs_gml.py`, `test_julkaisu.py`, `test_jaadytys.py`,
-   `test_kopiot.py`, `test_elinkaari.py`) ja `pyproject.toml`:n
+   `test_kopiot.py`, `test_elinkaari.py`, `test_r2.py`) ja `pyproject.toml`:n
    `[build-system]`-, `[project]`- ja `[tool.hatch…]`-osiot. Projektiin jäävät putket, `config/`, tyylit ja
    dokumentaatio.
 3. Vaihda työnkulkujen kutsut pohjan tagiin (ks. [Ajot](#ajot)).
@@ -243,7 +244,7 @@ python -c "import yaml,json;print(json.dumps(yaml.safe_load(open('.github/labeli
 
 Python-paketti on testattu (pytest ja ruff, CI:ssä myös asennettuna pakettina). Esimerkkiputki
 (`pixi run esimerkki`) ja rekisterin lähteet `hki_rakennukset` ja `espoo_kaupunginosat` on ajettu
-oikeita palveluita vasten 21.11.2026. Julkaisun moduulit ja uudelleenkäytettävät työnkulut (v0.3.0) on
+oikeita palveluita vasten 21.11.2026. Julkaisun moduulit ja uudelleenkäytettävät työnkulut (v0.3.0, R2-uudelleenyritys v0.3.1) on
 yleistetty tuotannossa käytetyistä putkista ja testattu ilman verkkoa, mutta pohjassa itsessään ei ole bucketia,
 joten ketjua ei ole ajettu täältä. QGIS-skriptejä, verkkokatselinta ja muiden lähteiden osoitteita ei ole ajettu, joten tarkista ne ensimmäisellä käyttökerralla
 (`pixi run paikka kokoelmat`).
