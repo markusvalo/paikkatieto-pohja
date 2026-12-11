@@ -14,6 +14,7 @@ Moduulit:
     jaadytys: releasen datan jäädytys pysyvään julkaisut/-kansioon.
     kopiot: jäädytyksen lähde- ja kohdekansion vertailu.
     elinkaari: bucketin elinkaarisääntöjen tarkistus asetuksia vasten.
+    r2: AWS CLI:n R2-kutsujen uudelleenyritys tilapäisissä virheissä (työnkulut).
     rakenne: bucketin rakenteen vakiot ja julkaisun asetukset (kevyt, ei geopandasia).
 
 Kirjasto jaetaan projekteihin versioituna pakettina tämän repon tageista (ADR 0004). Polut, kuten

@@ -6,8 +6,8 @@
 # hallintapaneelissa; tämä ajo varmistaa, että ne vastaavat asetuksia.
 #
 # Kutsu projektista (ks. tarkistus-esimerkki.yml):
-#   uses: markusvalo/paikkatieto-pohja/.github/workflows/tarkistus.yml@v0.3.0
-#   with: { pohja: v0.3.0, bucket: <bucket> }
+#   uses: markusvalo/paikkatieto-pohja/.github/workflows/tarkistus.yml@v0.3.1
+#   with: { pohja: v0.3.1, bucket: <bucket> }
 #   secrets: R2_ACCOUNT_ID, R2_ADMIN_READ_ACCESS_KEY_ID, R2_ADMIN_READ_SECRET_ACCESS_KEY
 name: Tarkista bucket (uudelleenkäytettävä)
 

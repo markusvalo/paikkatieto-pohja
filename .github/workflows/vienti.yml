@@ -1,8 +1,8 @@
 # Uudelleenkäytettävä työnkulku: vie julkaisuajon tuotteet versioituna bucketiin (ADR 0005).
 #
 # Kutsu projektista (ks. vienti-esimerkki.yml ja README:n *Ajot*):
-#   uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.3.0
-#   with: { pohja: v0.3.0, bucket: <bucket>, ajo: <tuotteita tuottaneen ajon ID> }
+#   uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.3.1
+#   with: { pohja: v0.3.1, bucket: <bucket>, ajo: <tuotteita tuottaneen ajon ID> }
 #   secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (kirjoitusoikeus vain tähän bucketiin)
 #
 # Vain ajon artefaktissa olevat tuotteet päivittyvät, ja muuttumatonta tuotetta ei arkistoida uudelleen.

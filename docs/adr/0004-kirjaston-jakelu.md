@@ -16,7 +16,7 @@ Projektien määrän kasvaessa kopiot eriytyvät, ja sama korjaus pitää tehdä
 
   ```toml
   [pypi-dependencies]
-  paikka = { git = "https://github.com/markusvalo/paikkatieto-pohja", tag = "v0.3.0" }
+  paikka = { git = "https://github.com/markusvalo/paikkatieto-pohja", tag = "v0.3.1" }
   ```
 
   Repo on julkinen, joten myös yksityinen projekti saa kirjaston ilman tunnuksia. Pohjan oma
@@ -27,7 +27,7 @@ Projektien määrän kasvaessa kopiot eriytyvät, ja sama korjaus pitää tehdä
 - **Julkinen rajapinta** on `paikka`-paketin moduulien alaviivattomat funktiot, luokat ja vakiot sekä
   komentorivi `paikka`. Niillä on testit. Alaviivalliset nimet voivat muuttua milloin tahansa.
 - **Yhteiset työnkulut uudelleenkäytettävinä** (v0.3.0 alkaen): projekti kutsuu pohjan työnkulkua
-  tagilla, esim. `uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.3.0`, ja antaa
+  tagilla, esim. `uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.3.1`, ja antaa
   projektikohtaiset arvot syötteinä ja salaisuuksina. Saman tagin kirjasto asennetaan työnkulussa
   syötteestä `pohja`. Työnkulut ovat julkisessa pohjassa, joten yksityinenkin repo voi kutsua niitä.
 - **Projektiin jää vain projektikohtainen:** putket, `config/` (lähderekisteri, asetukset), tyylit,
