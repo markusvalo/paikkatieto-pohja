@@ -11,26 +11,38 @@ Pilvi (Codespaces / Claude Code)           GitHub Actions                Työkon
 agentti kirjoittaa koodin,      ──push──▶  CI: testit + linttaus
 testit, tyylit, skriptit                  Julkaisu (ajastettu):
                                            haku → tarkistus → tuotteet
-                                           → Vienti (versiot)        ──▶ bucket (R2) / Pages
+                                           → Vienti (versiot)        ──▶ bucket (R2)
                                            → Tarkista bucket              │
                                                                            ├──▶ QGIS 3.44 (URL)
                                                                            ├──▶ Power BI (CSV)
-                                                                           └──▶ selain (MapLibre)
+                                                                           └┄┄▶ selain (MapLibre, valinnainen)
 ```
+
+QGIS lukee GeoPackagen ja GeoParquetin suoraan bucketista. PMTiles-tiilet (tippecanoe) ja verkkokatselin
+(`web/index.html`) ovat valinnainen verkkojakelu, ks. [Verkkokartta](#verkkokartta).
 
 ## Pikaopas
 
-1. **Luo repo pohjasta:** *Use this template → Create a new repository* (yksityinen tai julkinen).
-   Ota kirjasto käyttöön tagilla, ks. [Kirjasto projekteissa](#kirjasto-projekteissa).
+1. **Luo repo pohjasta:** *Use this template → Create a new repository* (yksityinen tai julkinen). Älä lataa
+   ZIPiä ja pura sitä: template säilyttää rakenteen ja työnkulut, ja repo on heti GitHubissa.
+   Ota kirjasto käyttöön tagilla, ks. [Kirjasto projekteissa](#kirjasto-projekteissa), ja aloita projektin README
+   mallista [`docs/README-malli.md`](docs/README-malli.md).
 2. **Avaa Codespace:** *Code → Codespaces → Create codespace on main*. Ympäristö
-   (GDAL, GeoPandas, DuckDB, tippecanoe) asentuu automaattisesti, ja ensimmäinen kerta kestää muutaman minuutin.
+   (GDAL, GeoPandas, DuckDB ja valinnaisiin tiiliin tippecanoe) asentuu automaattisesti, ja ensimmäinen kerta kestää muutaman minuutin.
 3. **Varmista ympäristö:** `pixi run test`. Kaikkien testien pitää mennä läpi.
 4. **Commitoi `pixi.lock`** ja vaihda CI:n `pixi install` → `pixi install --locked`.
 5. **Tarkista lähteet** tiedostosta `config/lahteet.yaml`: esimerkkien URL-osoitteet ja
    tasonimet on tarkistettava ennen ensimmäistä ajoa.
-6. **Salaisuudet** (*Settings → Secrets and variables → Actions*): `MML_API_KEY` ja
-   tarvittaessa bucketin tunnukset ja muuttuja `R2_BUCKET`, ks. [Ajot](#ajot).
-7. Aja esimerkkiputki: `pixi run esimerkki`.
+6. **Salaisuudet ja muuttujat** (*Settings → Secrets and variables → Actions*):
+
+   | Nimi | Laji | Tarvitaan, kun |
+   |---|---|---|
+   | `MML_API_KEY` | salaisuus | käytetään MML:n avoimia rajapintoja |
+   | `R2_BUCKET` | muuttuja | tuotteet viedään bucketiin (ilman sitä vienti ohitetaan) |
+   | `R2_ACCOUNT_ID` ja bucketin tunnukset | salaisuus | bucket on käytössä, ks. [Tunnukset](#ajot) |
+
+7. **Ensimmäinen ajo:** paikallisesti `pixi run esimerkki`, sitten *Actions → Julkaisu → Run workflow*. Tarkista
+   ajon yhteenveto ja tuotteiden `.txt`-raportit ennen kuin otat ajastuksen käyttöön.
 
 ## Rakenne
 
@@ -51,16 +63,18 @@ src/paikka/               Python-paketti
   jaadytys.py             Releasen jäädytys julkaisut/vX.Y.Z/, viittaus muuttumattomiin
   kopiot.py               Jäädytyksen kopioiden vertailu (koot)
   elinkaari.py            Bucketin elinkaarisääntöjen tarkistus asetuksia vasten
+  r2.py                   R2-kutsujen uudelleenyritys tilapäisissä virheissä (työnkulut)
   rakenne.py              Bucketin rakenteen vakiot ja asetusten luku
 putket/                   Ajettavat putket (esimerkki: Helsingin rakennukset)
 tests/                    pytest, ei verkkoa
 qgis/                     Tasojen lataus URL:sta, Processing-tarkistus, tyylit
-web/index.html            MapLibre + PMTiles -katselin
+web/index.html            MapLibre + PMTiles -katselin (valinnainen verkkojakelu)
 docs/adr/                 Arkkitehtuuripäätökset (CRS, merkistöt, tiedostomuodot, kirjaston jakelu, pilvijulkaisu,
                           tuoterakenne, release-käytäntö; mallit: avoin data, tietokanta; pohja _pohja.md)
 docs/vaatimukset/         Vaatimusmäärittelyt (pohja: _pohja.md)
 docs/menetelmat/          Menetelmäkuvaukset lähdeviitteineen
 docs/release-tarkistuslista.md   Tarkistukset ennen jokaista releasea
+docs/README-malli.md      Runko pohjasta luodun projektin README:lle
 data/raw → processed → products   (ei Gitiin)
 ```
 
@@ -112,7 +126,7 @@ alueen sisällä toisin kuin keskipiste.
 
 ## Verkkokartta
 
-`pixi run pmtiles` tuottaa tiedoston `data/products/tiilet.pmtiles`, ja *Julkaisu* lähettää sen bucketiin
+Valinnainen: QGIS ja Power BI eivät tarvitse tiiliä. `pixi run pmtiles` tuottaa tiedoston `data/products/tiilet.pmtiles`, ja *Julkaisu* lähettää sen bucketiin
 (`tiilet/`), jos tunnukset on asetettu. Vie `web/index.html` samaan bucketiin tai GitHub Pagesiin ja avaa
 `index.html?pmtiles=<url>&nimi=Rakennukset&lahde=Helsingin+kaupunki`.
 
@@ -162,11 +176,16 @@ projektissa vaihda ne tagiin kuten yllä ja poista `vienti.yml`, `tarkistus.yml`
 **Bucketin elinkaarisääntö** tehdään käsin: etuliite `arkisto/`, poisto `sailytys_paivaa` päivän jälkeen. Muita
 poistavia sääntöjä ei tarvita.
 
-**Vianetsintä:** epäonnistunut ajo avaa issuen. Tilapäiset R2-virheet (esim. `409 Conflict`) yritetään
-uudelleen enintään kolme kertaa (`paikka.r2`, ADR 0005); varoitukset näkyvät ajon lokissa. *Vienti* kaatuu, jos tunnukset puuttuvat tai tilin tunnus on väärän
-muotoinen. *Tarkista bucket* kaatuu, jos säilytysaika poikkeaa asetuksista tai sääntö osuisi suojattuihin
-avaimiin. *Jäädytä release* ei koskaan korvaa jäädytettyä dataa: keskeytynyt ajo täydennetään ajamalla se
-uudelleen samalla versiolla, ja jo valmis jäädytys (`julkaisu.json` olemassa) kaatuu tarkoituksella.
+**Vianetsintä:** epäonnistunut ajo avaa issuen.
+
+| Oire | Syy | Korjaus |
+|---|---|---|
+| *Vienti*: `… puuttuu` tai `R2_ACCOUNT_ID ei ole 32-merkkinen` | salaisuus puuttuu tai siihen on liitetty koko osoite | lisää tai korjaa salaisuus ja aja uudelleen |
+| lokissa `::warning::aws …: yritys 1 epäonnistui` | tilapäinen R2-virhe (esim. `409 Conflict`) | ei toimia: `paikka.r2` yrittää enintään kolme kertaa uudelleen (ADR 0005) |
+| ajo kaatuu kolmen uuden yrityksen jälkeen | pitkäkestoinen yhteys- tai palveluvika | aja uudelleen myöhemmin, sama ajo on toistettava |
+| *Tarkista bucket* kaatuu | säilytysaika poikkeaa asetuksista tai sääntö osuisi suojattuihin avaimiin | korjaa bucketin elinkaarisääntö käsin tai `config/julkaisu.yaml` |
+| *Jäädytä release*: `on jo jäädytetty` | `julkaisu.json` on olemassa | tarkoituksellinen: jäädytettyä ei muuteta, tee uusi versio |
+| *Jäädytä release* keskeytyi | yhteysvika kesken kopioinnin | aja uudelleen samalla versiolla: puuttuvat täydennetään, mitään ei korvata |
 
 ## Mainin suojaus (ruleset)
 
