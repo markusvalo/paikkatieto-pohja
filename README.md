@@ -149,9 +149,9 @@ eikä kopioi niitä ([ADR 0004](docs/adr/0004-kirjaston-jakelu.md)):
 jobs:
   vienti:
     if: ${{ vars.R2_BUCKET != '' && github.event.workflow_run.conclusion == 'success' }}
-    uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.3.1
+    uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.3.2
     with:
-      pohja: v0.3.1 # sama tagi: kirjasto asennetaan samasta versiosta
+      pohja: v0.3.2 # sama tagi: kirjasto asennetaan samasta versiosta
       bucket: ${{ vars.R2_BUCKET }}
       ajo: ${{ github.event.workflow_run.id }}
     secrets:
@@ -186,6 +186,7 @@ poistavia sääntöjä ei tarvita.
 | *Tarkista bucket* kaatuu | säilytysaika poikkeaa asetuksista tai sääntö osuisi suojattuihin avaimiin | korjaa bucketin elinkaarisääntö käsin tai `config/julkaisu.yaml` |
 | *Jäädytä release*: `on jo jäädytetty` | `julkaisu.json` on olemassa | tarkoituksellinen: jäädytettyä ei muuteta, tee uusi versio |
 | *Jäädytä release* keskeytyi | yhteysvika kesken kopioinnin | aja uudelleen samalla versiolla: puuttuvat täydennetään, mitään ei korvata |
+| putki: `… ei ole EPSG:NNNN:n käyttöalueella. Onko CRS määritelty oikein?` | CRS tai akselit väärin, tai lähde julkaisee aineiston paikallisessa kaistassa käyttöalueen yli (esim. seudun ruudukko) | tarkista lähteen CRS; jos ylitys on ADR:ssä kirjattu poikkeus, välitä `salli_kayttoalueen_ulkopuolelle=True` hakuun ja tarkistukseen (ADR 0001, v0.3.2) |
 
 ## Mainin suojaus (ruleset)
 
@@ -212,7 +213,7 @@ käyttää sitä riippuvuutena release-tagilla eikä pidä omaa kopiota:
 1. `pixi.toml`:
    ```toml
    [pypi-dependencies]
-   paikka = { git = "https://github.com/markusvalo/paikkatieto-pohja", tag = "v0.3.1" }
+   paikka = { git = "https://github.com/markusvalo/paikkatieto-pohja", tag = "v0.3.2" }
    ```
 2. Poista projektista `src/paikka/`, kirjaston testit (`tests/test_capabilities.py`, `test_cli.py`,
    `test_crs.py`, `test_kiinteisto.py`, `test_lahteet.py`, `test_mcp.py`, `test_merkisto.py`,
@@ -263,7 +264,7 @@ python -c "import yaml,json;print(json.dumps(yaml.safe_load(open('.github/labeli
 
 Python-paketti on testattu (pytest ja ruff, CI:ssä myös asennettuna pakettina). Esimerkkiputki
 (`pixi run esimerkki`) ja rekisterin lähteet `hki_rakennukset` ja `espoo_kaupunginosat` on ajettu
-oikeita palveluita vasten 21.11.2026. Julkaisun moduulit ja uudelleenkäytettävät työnkulut (v0.3.0, R2-uudelleenyritys v0.3.1) on
+oikeita palveluita vasten 21.11.2026. Julkaisun moduulit ja uudelleenkäytettävät työnkulut (v0.3.0, R2-uudelleenyritys v0.3.1, käyttöalueen poikkeus haussa v0.3.2) on
 yleistetty tuotannossa käytetyistä putkista ja testattu ilman verkkoa, mutta pohjassa itsessään ei ole bucketia,
 joten ketjua ei ole ajettu täältä. QGIS-skriptejä, verkkokatselinta ja muiden lähteiden osoitteita ei ole ajettu, joten tarkista ne ensimmäisellä käyttökerralla
 (`pixi run paikka kokoelmat`).
