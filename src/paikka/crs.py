@@ -16,6 +16,7 @@ x ja y ovat väärin päin. ``korjaa_akselit_tarvittaessa`` tunnistaa ja korjaa 
 from __future__ import annotations
 
 import logging
+import math
 from dataclasses import dataclass
 from functools import cache
 
@@ -167,14 +168,22 @@ def vaihda_akselit(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     return tulos
 
 
-def korjaa_akselit_tarvittaessa(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+def korjaa_akselit_tarvittaessa(
+    gdf: gpd.GeoDataFrame, salli_kayttoalueen_ulkopuolelle: bool = False
+) -> gpd.GeoDataFrame:
     """Korjaa vaihtuneet akselit, jos aineisto on käyttöalueella vain vaihdettuna.
+
+    Args:
+        salli_kayttoalueen_ulkopuolelle: Hyväksy aineisto, joka ulottuu järjestelmänsä käyttöalueen
+            ulkopuolelle mutta on Suomen alueella (kirjataan varoituksena). Vain ADR:ssä kirjatuille
+            poikkeuksille, kuten ``muunna``. Vaihtuneet akselit tunnistetaan ja korjataan silti.
 
     Returns:
         Alkuperäinen aineisto, jos se on kunnossa, muuten korjattu kopio.
 
     Raises:
-        ValueError: Jos aineisto ei ole käyttöalueella kummassakaan järjestyksessä.
+        ValueError: Jos aineisto ei ole käyttöalueella kummassakaan järjestyksessä (eikä sallitun
+            poikkeuksen mukaan Suomen alueella).
     """
     if gdf.empty or on_kayttoalueella(gdf):
         return gdf
@@ -185,9 +194,20 @@ def korjaa_akselit_tarvittaessa(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
             gdf.crs.to_epsg(),
         )
         return vaihdettu
+    if salli_kayttoalueen_ulkopuolelle:
+        lonlat = rajat_lonlat(gdf)
+        if all(map(math.isfinite, lonlat)) and _sisalla(lonlat, ALUEET["suomi"], ALUE_TOLERANSSI_ASTE):
+            logger.warning(
+                "Aineisto (lon/lat %s) ulottuu EPSG:%s:n käyttöalueen ulkopuolelle – sallittu poikkeus.",
+                tuple(round(float(v), 3) for v in lonlat),
+                gdf.crs.to_epsg(),
+            )
+            return gdf
     raise ValueError(
         f"Aineisto (rajat {tuple(round(v, 3) for v in gdf.total_bounds)}) ei ole EPSG:"
-        f"{gdf.crs.to_epsg()}:n käyttöalueella. Onko CRS määritelty oikein?"
+        f"{gdf.crs.to_epsg()}:n käyttöalueella. Onko CRS määritelty oikein? Jos aineisto ulottuu "
+        f"tarkoituksella käyttöalueen ulkopuolelle (ADR:ssä kirjattu poikkeus), "
+        f"käytä salli_kayttoalueen_ulkopuolelle=True."
     )
 
 

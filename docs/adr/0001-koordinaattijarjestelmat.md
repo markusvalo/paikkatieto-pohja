@@ -45,8 +45,11 @@ toleranssi ei heikennä niiden tunnistusta.
 Toleranssia laajempi ylitys on virhe. Projekti voi kuitenkin päättää nimetyn poikkeuksen, esimerkiksi
 kuntaa laajemman joukkoliikennealueen esittämisen paikallisessa GK-kaistassa. Silloin poikkeus kirjataan
 projektin ADR:iin ja välitetään kutsuun `crs.muunna(..., salli_kayttoalueen_ulkopuolelle=True)` ja
-`tarkistus.tarkista(..., salli_kayttoalueen_ulkopuolelle=True)`. Ylitys kirjataan varoituksena, ja
-akseli- ja aluetarkistukset tehdään silti.
+`tarkistus.tarkista(..., salli_kayttoalueen_ulkopuolelle=True)`. Jos lähde julkaisee aineiston jo valmiiksi
+paikallisessa GK-kaistassa käyttöalueen yli (esim. seudun ruudukko), poikkeus välitetään myös hakuun
+`lahteet.hae(..., salli_kayttoalueen_ulkopuolelle=True)`, joka välittää sen akselitarkistukselle
+`crs.korjaa_akselit_tarvittaessa()`. Ylitys kirjataan varoituksena, ja akseli- ja aluetarkistukset tehdään
+silti: aineiston on oltava Suomen alueella, ja vaihtuneet akselit korjataan tai hylätään.
 
 ## Seuraukset
 

@@ -74,6 +74,25 @@ def test_ogc_sivutus_ja_akselikorjaus(monkeypatch: pytest.MonkeyPatch) -> None:
     assert istunto.kutsut[1] == ("https://esim.fi/sivu2", {"api-key": "salainen"})
 
 
+def test_kayttoalueen_ulkopuolelle_vain_poikkeuksella() -> None:
+    """Seudun ruudukko GK25:ssä kaistan länsireunan yli (24,13° E): virhe ilman poikkeusta, kelpaa poikkeuksella."""
+    lahde = lahteet.Lahde(
+        id="ruudukko",
+        nimi="Ruudukko",
+        tyyppi="wfs",
+        url="https://esim.fi/wfs",
+        kokoelma="ruudukko",
+        epsg=3879,
+        lisenssi="CC BY 4.0",
+        attribuutio="Testi",
+    )
+    sivu = {"features": [_kohde(25_451_750, 6_646_999, "länsi"), _kohde(25_529_250, 6_746_749, "itä")]}
+    with pytest.raises(ValueError, match="salli_kayttoalueen_ulkopuolelle"):
+        lahteet.hae(lahde, istunto=_ValeIstunto([sivu]))
+    gdf = lahteet.hae(lahde, istunto=_ValeIstunto([sivu]), salli_kayttoalueen_ulkopuolelle=True)
+    assert tuple(gdf.total_bounds) == (25_451_750, 6_646_999, 25_529_250, 6_746_749)
+
+
 def test_puuttuva_api_avain(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("PUUTTUU", raising=False)
     lahde = lahteet.Lahde(

@@ -95,3 +95,19 @@ def test_gk25_kaistan_ulkopuolelle_sallitulla_poikkeuksella(caplog: pytest.LogCa
     x, y = tulos.geometry.iloc[0].x, tulos.geometry.iloc[0].y
     assert 25_440_000 < x < 25_450_000 and 6_660_000 < y < 6_680_000
     assert "sallittu poikkeus" in caplog.text
+
+
+def test_akselikorjaus_sallitulla_poikkeuksella(caplog: pytest.LogCaptureFixture) -> None:
+    """Lähteen omassa GK25:ssä kaistan yli ulottuva aineisto (esim. seudun ruudukko) hyväksytään vain poikkeuksella."""
+    siuntio = crs.muunna(_piste(SIUNTIO_LONLAT), "gk25", salli_kayttoalueen_ulkopuolelle=True)
+    with pytest.raises(ValueError, match="salli_kayttoalueen_ulkopuolelle"):
+        crs.korjaa_akselit_tarvittaessa(siuntio)
+    assert crs.korjaa_akselit_tarvittaessa(siuntio, salli_kayttoalueen_ulkopuolelle=True) is siuntio
+    assert "sallittu poikkeus" in caplog.text
+    # Poikkeus ei peitä vaihtuneita akseleita: kaistan ulkopuolinen aineisto väärin päin on yhä virhe.
+    with pytest.raises(ValueError, match="käyttöalueella"):
+        crs.korjaa_akselit_tarvittaessa(crs.vaihda_akselit(siuntio), salli_kayttoalueen_ulkopuolelle=True)
+    # Kaistan sisällä vaihtuneet akselit korjataan poikkeuksenkin kanssa.
+    helsinki = crs.muunna(_piste((24.9414, 60.1719)), "gk25")
+    korjattu = crs.korjaa_akselit_tarvittaessa(crs.vaihda_akselit(helsinki), salli_kayttoalueen_ulkopuolelle=True)
+    assert korjattu.geometry.distance(helsinki.geometry).max() == 0

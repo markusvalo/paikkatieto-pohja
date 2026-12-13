@@ -429,6 +429,7 @@ def hae(
     rajaus: Rajaus | None = None,
     rajaus_epsg: int | None = None,
     istunto: _Istunto | None = None,
+    salli_kayttoalueen_ulkopuolelle: bool = False,
 ) -> gpd.GeoDataFrame:
     """Hae lähteen aineisto GeoDataFrameksi.
 
@@ -440,6 +441,9 @@ def hae(
         rajaus: Valinnainen rajaus (minx, miny, maxx, maxy) järjestyksessä x=itä, y=pohjoinen.
         rajaus_epsg: Rajauksen järjestelmä (oletus: lähteen järjestelmä).
         istunto: HTTP-istunto (testeissä korvattavissa).
+        salli_kayttoalueen_ulkopuolelle: Hyväksy aineisto, joka ulottuu lähteen järjestelmän käyttöalueen
+            ulkopuolelle (esim. seudun ruudukko GK-kaistan reunan yli). Vain ADR:ssä kirjatuille
+            poikkeuksille, ks. ``crs.korjaa_akselit_tarvittaessa``.
 
     GeoJSON-kohteen tunniste (``id``) säilytetään kenttänä ``kohde_id``, jotta yksittäisen kohteen voi
     jäljittää lähteeseen.
@@ -486,7 +490,7 @@ def hae(
             else gpd.GeoDataFrame(geometry=[], crs=lahde.epsg)
         )
 
-    gdf = crs_mod.korjaa_akselit_tarvittaessa(gdf)
+    gdf = crs_mod.korjaa_akselit_tarvittaessa(gdf, salli_kayttoalueen_ulkopuolelle)
     gdf = merkisto.siivoa_tekstit(gdf, korjaa_mojibakea=False)  # Mojibake raportoidaan, ei korjata hiljaa.
     logger.info("Haettu %d kohdetta lähteestä %s.", len(gdf), lahde.id)
     return gdf
