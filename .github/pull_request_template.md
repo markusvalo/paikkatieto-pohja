@@ -11,3 +11,4 @@ Closes #
 - [ ] Uudet lähteet `config/lahteet.yaml`-tiedostossa lisensseineen
 - [ ] Ei henkilötietoja, API-avaimia tai dataa commitissa
 - [ ] README ja vaatimus päivitetty, jos tuote, polku tai ajo muuttui
+- [ ] `docs/handover.md` päivitetty samassa PR:ssä (ehdoton, ks. `CLAUDE.md`, *Handover*)

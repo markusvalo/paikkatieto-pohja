@@ -335,19 +335,22 @@ def test_main_kirjoittaa_katalogin_edellisista_ja_uusista(tuotekansio: Path, pro
 
 def test_muuttumatonta_tuotetta_ei_arkistoida(tuotekansio: Path, tmp_path: Path) -> None:
     """Sama sisältö kuin edellisessä versiossa: ei uutta versiota, tuote puuttuu kohteesta."""
-    ensimmainen = _valmistele(tuotekansio / "x_kiinteistot.gpkg", tmp_path / "eka", "2026-12-01_0400")
+    # Versiot nykyhetkestä: kiinteä päivämäärä vanhenisi säilytysajan ulkopuolelle ja testi kaatuisi (#57).
+    nyt = datetime.now(UTC)
+    eka, toka = julkaisu.versiotunnus(nyt - timedelta(days=7)), julkaisu.versiotunnus(nyt)
+    ensimmainen = _valmistele(tuotekansio / "x_kiinteistot.gpkg", tmp_path / "eka", eka)
     edelliset = tmp_path / "eka" / "kiinteistot" / "versiot.json"
     kohde = tmp_path / "dist"
-    assert _valmistele(tuotekansio / "x_kiinteistot.gpkg", kohde, "2026-12-08_0400", edelliset) is None
+    assert _valmistele(tuotekansio / "x_kiinteistot.gpkg", kohde, toka, edelliset) is None
     assert not (kohde / "kiinteistot").exists()
     # Muuttunut taso tekee uuden version
     gpd.GeoDataFrame(
         {"kiinteistotunnus": ["04940100050013"]}, geometry=[box(X0, Y0, X0 + 20, Y0 + 20)], crs=3879
     ).to_file(tuotekansio / "x_kiinteistot.gpkg", layer="kiinteistot_alue", mode="w")
-    uusi = _valmistele(tuotekansio / "x_kiinteistot.gpkg", kohde, "2026-12-08_0400", edelliset)
+    uusi = _valmistele(tuotekansio / "x_kiinteistot.gpkg", kohde, toka, edelliset)
     assert uusi is not None and ensimmainen is not None
     luettelo = json.loads((kohde / "kiinteistot" / "versiot.json").read_text(encoding="utf-8"))
-    assert [v["versio"] for v in luettelo] == ["2026-12-08_0400", "2026-12-01_0400"]
+    assert [v["versio"] for v in luettelo] == [toka, eka]
 
 
 def test_sama_sisalto() -> None:

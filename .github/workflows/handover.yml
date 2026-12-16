@@ -1,0 +1,50 @@
+# Tarkistaa, että jokainen PR päivittää docs/handover.md:n (ehdoton sääntö, CLAUDE.md: Handover).
+#
+# Kaatuu, jos PR muuttaa mitä tahansa muuta tiedostoa muuttamatta docs/handover.md:tä. Ainoa poikkeus on
+# Dependabot, joka ei pysty päivittämään tiedostoa: sen PR:n yhdistämisen jälkeen seuraava agentti kirjaa muutoksen.
+# Ei salaisuuksia eikä verkkohakuja repon ulkopuolelle.
+name: Handover
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: handover-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  handover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: docs/handover.md päivitetty
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          # Poistettu tai tyhjennetty tilannekuva näkyy diffissä muutettuna, joten olemassaolo tarkistetaan erikseen.
+          if ! [ -s docs/handover.md ]; then
+            echo "::error file=docs/handover.md::docs/handover.md puuttuu tai on tyhjä. Tilannekuvaa ei poisteta (Handover)."
+            exit 1
+          fi
+          muutetut=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+          if [ -z "$muutetut" ]; then
+            echo "PR ei muuta tiedostoja."
+            exit 0
+          fi
+          if ! grep -Fqx 'docs/handover.md' <<< "$muutetut"; then
+            echo "::error file=docs/handover.md::PR ei päivitä docs/handover.md:tä. Päivitä tilannekuva samassa PR:ssä (CLAUDE.md, Handover)."
+            echo "Muutetut tiedostot:"
+            echo "$muutetut"
+            exit 1
+          fi
+          echo "docs/handover.md päivitetty."
