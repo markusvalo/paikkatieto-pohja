@@ -13,6 +13,15 @@
             "timeout": 120
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/handover.sh\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PreToolUse": [

@@ -19,6 +19,7 @@ Jokainen tiedosto luetaan kokonaan ja verrataan toteutukseen, eikä tarkistus ra
   - vianetsintään on lisätty releasen aikana kohdatut virheet ratkaisuineen
   - *Tehtävät ja releaset* vastaa milestoneja
   - rakenne seuraa mallia `docs/README-malli.md` (pohjasta luoduissa projekteissa)
+- [ ] **docs/handover.md:** tilannekuva vastaa milestonea, avoimia PR:iä ja ylläpitäjää odottavia asioita, ja uusi tagi kirjataan siihen.
 - [ ] **CLAUDE.md:** säännöt vastaavat nykyistä työtapaa ja rakennetta. Ristiriitaiset tai vanhentuneet ohjeet on poistettu.
 - [ ] **docs/arkkitehtuuri.md** (jos on): kaaviot ja taulukot vastaavat nykyisiä osia, tietovirtoja, polkuja ja tunnuksia.
 - [ ] **docs/adr/:** releasen aikana tehdyt arkkitehtuuripäätökset on kirjattu (uusi ADR tai päivitys). Vanhentuneet päätökset merkitään korvatuiksi, ei poisteta.

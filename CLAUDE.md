@@ -4,6 +4,43 @@ Tämä on paikkatietoprojektien pohja. Ylläpitäjä on maanmittari, ja työt ov
 karttoja, visualisointeja ja analyyseja julkisista lähteistä. Lopputuotteet ovat yleensä
 suomeksi tai suomenkielisestä aineistosta.
 
+## Handover: tilannekuva `docs/handover.md` (ehdoton sääntö, ei poikkeuksia)
+
+1. **Lue ensin.** Kun olet lukenut nämä ohjeet (ja työkansion mahdollisen oman `AGENTS.md`:n), lue
+   `docs/handover.md` kokonaan ennen mitään muuta toimea. Jos tiedoston tieto on ristiriidassa repon, issueiden
+   tai PR:ien kanssa, todellinen tila voittaa, ja korjaat tiedoston ensimmäisenä.
+2. **Päivitä heti.** Kun teet muutoksen (alla oleva lista), päivitä `docs/handover.md` heti sen jälkeen ennen
+   seuraavaa toimea. Repon muutoksissa päivitys on samassa commitissa kuin muutos. Jos muutos tapahtuu repon
+   ulkopuolella (esim. PR yhdistetty, ajo ajettu, release julkaistu), päivitys tehdään omana committinaan työn
+   alla olevaan haaraan tai, jos sellaista ei ole, omaan haaraansa ja PR:äänsä.
+3. **Mitä päivitetään:** päivämäärä ja issue/PR rivillä *Päivitetty*, tila, keskeneräinen työ, ylläpitäjää
+   odottavat asiat, ympäristö sekä *Viimeisimmät muutokset* (uusin ensin, enintään 10 riviä, vanhimmat pois).
+   Kirjoita lyhyesti ja tosiasioina, ja viittaa issueihin ja PR:iin. Pysyvät säännöt kuuluvat tähän tiedostoon,
+   eivät handoveriin, eikä handoveriin kirjoiteta salaisuuksia eikä henkilötietoja.
+4. **Tekninen varmistus** (ylläpitäjän päätös 16.12.2026): Claude Coden SessionStart-hook
+   (`.claude/hooks/handover.sh`) tuo tiedoston kontekstiin session alussa, ja työnkulku *Handover*
+   (`.github/workflows/handover.yml`) kaataa PR:n, joka ei muuta `docs/handover.md`:tä. Muut työkalut (Copilot,
+   Codex, Cursor) lukevat tiedoston itse `AGENTS.md`:n ohjeen mukaan.
+   **Uusi projekti pohjasta:** pohjasta luodun repon ensimmäinen muutos on `docs/handover.md`:n korvaaminen
+   uuden projektin omalla tilalla. Pohjan tilannekuva ei kuulu projektiin, mutta tämä sääntö, hook ja työnkulku
+   kuuluvat.
+5. **Muutokset, joiden jälkeen `docs/handover.md` on päivitettävä:**
+   - kirjaston `src/paikka` muutos, erityisesti julkinen rajapinta tai käyttäytyminen, johon projektit nojaavat
+     (label `rikkova`)
+   - uudelleenkäytettävän työnkulun (`vienti.yml`, `tarkistus.yml`, `jaadytys.yml`) tai sen esimerkin muutos,
+     koska projektit kutsuvat niitä pohjan tagilla
+   - putken, testien, CI:n, `pixi.toml`:n, `config/`-tiedoston, QGIS-tyylin tai -skriptin tai verkkokatselimen (`web/`)
+     muutos
+   - ADR:n, vaatimuksen, menetelmäkuvauksen, `README-malli.md`:n, README:n tai agenttiohjeiden muutos
+   - issue avattu, suljettu tai siirretty toiseen milestoneen, milestone luotu tai suljettu
+   - PR avattu, yhdistetty, suljettu tai jumissa (CI kaatuu, konflikti, odottaa ylläpitäjää)
+   - Release-valmistelu tai uusi tagi ja GitHub Release (projektit voivat ottaa sen käyttöön)
+   - projektista tullut korjaus- tai ominaisuustarve, joka kuuluu pohjaan (yleishyödylliset korjaukset tehdään tänne)
+   - ylläpitäjän päätös, linjaus tai käytäntö (myös keskustelussa tehty)
+   - ylläpitäjältä tarvitaan toimenpide, tai aiemmin tarvittu toimenpide on tehty
+   - havaittu vika, este tai riski, myös jos se kirjataan issueksi
+   - työ jää kesken: istunto päättyy, työ siirretään toiselle tai odottaa jotain
+
 ## Ehdottomat säännöt
 
 1. **Koordinaattijärjestelmä on aina tiedossa.** Älä koskaan arvaa tai aseta CRS:ää
