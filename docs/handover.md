@@ -23,7 +23,8 @@
 | #16 Arkkitehtuuridokumentin malli (Mermaid) | Issue avoinna, v0.4.0 | Ei aloitettu. |
 | #24 QGIS: tasojen lataus WMS-tuella, tyylitestit ja Pilvitasot-plugin | Issue avoinna, v0.4.0 | Ei aloitettu. |
 | #25 Release-valmistelu v0.4.0 | Issue avoinna, v0.4.0 | Viimeisenä, kun muut on yhdistetty. |
-| #55 / PR #56 Handover-käytäntö | PR avoinna | Ylläpitäjä yhdistää. |
+| #57 Testi `test_muuttumatonta_tuotetta_ei_arkistoida` vanhenee | Issue avoinna, CI punainen myös mainille 16.12.2026 alkaen | Korjaus: testin versiot nykyhetkestä. |
+| #55 / PR #56 Handover-käytäntö | PR avoinna (testit punaisena #57:n takia) | Ylläpitäjä yhdistää. |
 
 ## Odottaa ylläpitäjää
 
@@ -50,6 +51,8 @@
 - 1.12.2026 PR #41: komentojen tulosteen tiivistys rtk:lla.
 
 ## Tiedossa olevat riskit ja huomiot
+
+- CI:n *testit* kaatuu 16.12.2026 alkaen kalenteriin sidotun testin takia (#57), ei koodimuutoksen.
 
 - Pohja on julkinen repo: handoveriin ei kirjoiteta yksityisten projektien tietoja.
 - Kirjaston tai uudelleenkäytettävän työnkulun rikkova muutos vaatii projekteilta tagin vaihdon (label `rikkova`).
