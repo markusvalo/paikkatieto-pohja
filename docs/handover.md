@@ -6,7 +6,7 @@
 >
 > Pohjasta luodussa projektissa tämä tiedosto korvataan heti projektin omalla tilalla.
 
-**Päivitetty:** 16.12.2026, #55 (handover-käytäntö) · **main:** `d83b3ea` (PR #54, 13.12.2026)
+**Päivitetty:** 16.12.2026, #55 / PR #56 (handover-käytäntö) · **main:** `d83b3ea` (PR #54, 13.12.2026)
 
 ## Tila yhdellä silmäyksellä
 
@@ -23,11 +23,11 @@
 | #16 Arkkitehtuuridokumentin malli (Mermaid) | Issue avoinna, v0.4.0 | Ei aloitettu. |
 | #24 QGIS: tasojen lataus WMS-tuella, tyylitestit ja Pilvitasot-plugin | Issue avoinna, v0.4.0 | Ei aloitettu. |
 | #25 Release-valmistelu v0.4.0 | Issue avoinna, v0.4.0 | Viimeisenä, kun muut on yhdistetty. |
-| #55 Handover-käytäntö | PR avoinna | Ylläpitäjä yhdistää. |
+| #55 / PR #56 Handover-käytäntö | PR avoinna | Ylläpitäjä yhdistää. |
 
 ## Odottaa ylläpitäjää
 
-- PR:n yhdistäminen (#55).
+- PR #56:n yhdistäminen.
 - Julkaistujen milestonejen v0.3.0–v0.3.2 sulkeminen.
 
 ## Ympäristö
@@ -40,7 +40,7 @@
 
 ## Viimeisimmät muutokset (uusin ensin, enintään 10)
 
-- 16.12.2026 #55: handover-käytäntö, tämä tiedosto, työnkulku *Handover* ja SessionStart-hook (PR avoinna).
+- 16.12.2026 #55 / PR #56: handover-käytäntö, tämä tiedosto, työnkulku *Handover* ja SessionStart-hook (PR avoinna).
 - 13.12.2026 PR #54: release-valmistelu v0.3.2.
 - 13.12.2026 PR #52: käyttöalueen poikkeus myös hakuun.
 - 11.12.2026 PR #49, #50: release-valmistelu v0.3.1, README-malli ja pikaopas ajan tasalle.
