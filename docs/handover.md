@@ -6,15 +6,14 @@
 >
 > Pohjasta luodussa projektissa tämä tiedosto korvataan heti projektin omalla tilalla.
 
-**Päivitetty:** 16.12.2026, #55 / PR #56 (handover-käytäntö) · **main:** `d83b3ea` (PR #54, 13.12.2026)
+**Päivitetty:** 16.12.2026, #55 ja #57 / PR #56 (handover-käytäntö, kalenteriin sidottu testi) · **main:** `d83b3ea` (PR #54, 13.12.2026)
 
 ## Tila yhdellä silmäyksellä
 
 - **Uusin release:** v0.3.2 (13.12.2026): käyttöalueen nimetty poikkeus myös hakuun (PR #52). Projektit
   kutsuvat kirjastoa ja uudelleenkäytettäviä työnkulkuja tagilla.
 - **Työn alla:** milestone v0.4.0 – Pilvijulkaisu (3 avointa, 2 suljettu).
-- Milestonet v0.3.0, v0.3.1 ja v0.3.2 ovat GitHubissa yhä auki, vaikka ne on julkaistu (0 avointa tehtävää). Ne
-  voi sulkea.
+- Julkaistut milestonet v0.3.0, v0.3.1 ja v0.3.2 suljettu 16.12.2026 (0 avointa tehtävää).
 
 ## Keskeneräinen työ
 
@@ -23,13 +22,12 @@
 | #16 Arkkitehtuuridokumentin malli (Mermaid) | Issue avoinna, v0.4.0 | Ei aloitettu. |
 | #24 QGIS: tasojen lataus WMS-tuella, tyylitestit ja Pilvitasot-plugin | Issue avoinna, v0.4.0 | Ei aloitettu. |
 | #25 Release-valmistelu v0.4.0 | Issue avoinna, v0.4.0 | Viimeisenä, kun muut on yhdistetty. |
-| #57 Testi `test_muuttumatonta_tuotetta_ei_arkistoida` vanhenee | Issue avoinna, CI punainen myös mainille 16.12.2026 alkaen | Korjaus: testin versiot nykyhetkestä. |
-| #55 / PR #56 Handover-käytäntö | PR avoinna (testit punaisena #57:n takia) | Ylläpitäjä yhdistää. |
+| #57 Testi `test_muuttumatonta_tuotetta_ei_arkistoida` vanhenee | Korjattu PR #56:ssa (versiot nykyhetkestä), v0.4.0 | Main on punainen, kunnes PR #56 yhdistetään. |
+| #55, #57 / PR #56 Handover-käytäntö ja testikorjaus | PR avoinna | Ylläpitäjä yhdistää. |
 
 ## Odottaa ylläpitäjää
 
-- PR #56:n yhdistäminen.
-- Julkaistujen milestonejen v0.3.0–v0.3.2 sulkeminen.
+- PR #56:n yhdistäminen (korjaa myös mainin punaisen CI:n, #57).
 
 ## Ympäristö
 
@@ -41,6 +39,7 @@
 
 ## Viimeisimmät muutokset (uusin ensin, enintään 10)
 
+- 16.12.2026 #57 / PR #56: kalenteriin sidottu testi korjattu (versiot nykyhetkestä); milestonet v0.3.0–v0.3.2 suljettu.
 - 16.12.2026 #55 / PR #56: handover-käytäntö, tämä tiedosto, työnkulku *Handover* ja SessionStart-hook (PR avoinna).
 - 13.12.2026 PR #54: release-valmistelu v0.3.2.
 - 13.12.2026 PR #52: käyttöalueen poikkeus myös hakuun.
@@ -52,7 +51,7 @@
 
 ## Tiedossa olevat riskit ja huomiot
 
-- CI:n *testit* kaatuu 16.12.2026 alkaen kalenteriin sidotun testin takia (#57), ei koodimuutoksen.
-
+- Mainin CI:n *testit* kaatuu 16.12.2026 alkaen kalenteriin sidotun testin takia (#57), kunnes PR #56 yhdistetään.
+  Testeissä ei käytetä kiinteitä päivämääriä, joita säilytysaika (`voimassa`) karsii.
 - Pohja on julkinen repo: handoveriin ei kirjoiteta yksityisten projektien tietoja.
 - Kirjaston tai uudelleenkäytettävän työnkulun rikkova muutos vaatii projekteilta tagin vaihdon (label `rikkova`).
