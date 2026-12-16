@@ -31,12 +31,17 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
+          # Poistettu tai tyhjennetty tilannekuva näkyy diffissä muutettuna, joten olemassaolo tarkistetaan erikseen.
+          if ! [ -s docs/handover.md ]; then
+            echo "::error file=docs/handover.md::docs/handover.md puuttuu tai on tyhjä. Tilannekuvaa ei poisteta (Handover)."
+            exit 1
+          fi
           muutetut=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
           if [ -z "$muutetut" ]; then
             echo "PR ei muuta tiedostoja."
             exit 0
           fi
-          if ! grep -qx 'docs/handover.md' <<< "$muutetut"; then
+          if ! grep -Fqx 'docs/handover.md' <<< "$muutetut"; then
             echo "::error file=docs/handover.md::PR ei päivitä docs/handover.md:tä. Päivitä tilannekuva samassa PR:ssä (CLAUDE.md, Handover)."
             echo "Muutetut tiedostot:"
             echo "$muutetut"

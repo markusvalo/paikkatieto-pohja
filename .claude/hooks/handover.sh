@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tuo docs/handover.md:n Claude Code -session kontekstiin session alussa (SessionStart-hook, #199).
+# Tuo docs/handover.md:n Claude Code -session kontekstiin session alussa (SessionStart-hook).
 #
 # SessionStart-hookin tuloste lisätään agentin kontekstiin, joten agentti näkee repon tilannekuvan
 # heti ohjeiden jälkeen ilman erillistä lukukomentoa. Päivitysvelvoite on CLAUDE.md:n Handover-osiossa.

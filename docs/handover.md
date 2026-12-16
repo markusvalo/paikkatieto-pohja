@@ -39,6 +39,7 @@
 
 ## Viimeisimmät muutokset (uusin ensin, enintään 10)
 
+- 16.12.2026 PR #56: *Handover*-tarkistus kaatuu myös, jos `docs/handover.md` poistetaan tai tyhjennetään; hookin otsakkeesta väärä issue-viite pois (katselmointi).
 - 16.12.2026 #57 / PR #56: kalenteriin sidottu testi korjattu (versiot nykyhetkestä); milestonet v0.3.0–v0.3.2 suljettu.
 - 16.12.2026 #55 / PR #56: handover-käytäntö, tämä tiedosto, työnkulku *Handover* ja SessionStart-hook (PR avoinna).
 - 13.12.2026 PR #54: release-valmistelu v0.3.2.
