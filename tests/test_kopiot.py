@@ -70,6 +70,72 @@ def test_vaara_etuliite_on_virhe(lahde: Path, tmp_path: Path) -> None:
     assert kopiot.main([str(lahde), str(kohde), LAHDE, KOHDE]) == 2
 
 
+def test_tiivisteet_loytyvat_ja_oikea_sisalto_lapaisee(tmp_path: Path) -> None:
+    import hashlib
+
+    (tmp_path / "a.txt").write_bytes(b"abc")
+    (tmp_path / "b.txt").write_bytes(b"xyz")
+    julkaisu = tmp_path / "julkaisu.json"
+    julkaisu.write_text(
+        json.dumps(
+            {
+                "tuotteet": [
+                    {
+                        "tuote": "kiinteistot",
+                        "tiedostot": [
+                            {"tiedosto": "a.txt", "sha256": hashlib.sha256(b"abc").hexdigest()},
+                            {"tiedosto": "b.txt", "sha256": hashlib.sha256(b"xyz").hexdigest()},
+                        ],
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    odotetut = kopiot.lue_odotetut_tiivisteet(julkaisu, "kiinteistot")
+    assert kopiot.tarkista_tiivisteet(tmp_path, odotetut) == []
+    with pytest.raises(ValueError, match="ei löydy"):
+        kopiot.lue_odotetut_tiivisteet(julkaisu, "tuntematon")
+
+
+def test_samankokoinen_vaara_sisalto_havaituu_tiivisteesta(lahde: Path, tmp_path: Path) -> None:
+    import hashlib
+
+    oikea = listaus(tmp_path / "oikea.json", KOHDE, {"a.parquet": 10, "b.gpkg": 200, "c.txt": 3})
+    kohdekansio = tmp_path / "kohde"
+    kohdekansio.mkdir()
+    for nimi, koko in {"a.parquet": 10, "b.gpkg": 200, "c.txt": 3}.items():
+        (kohdekansio / nimi).write_bytes(b"x" * koko)
+    julkaisu = tmp_path / "julkaisu.json"
+    julkaisu.write_text(
+        json.dumps(
+            {
+                "tuotteet": [
+                    {
+                        "tuote": "kiinteistot",
+                        "tiedostot": [
+                            {"tiedosto": nimi, "sha256": hashlib.sha256(b"x" * koko).hexdigest()}
+                            for nimi, koko in {"a.parquet": 10, "b.gpkg": 200, "c.txt": 3}.items()
+                        ],
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    args = [str(lahde), str(oikea), LAHDE, KOHDE, "--vaadi-taydellinen"]
+    assert (
+        kopiot.main([*args, "--tiivisteet", str(julkaisu), "--tuote", "kiinteistot", "--kohdekansio", str(kohdekansio)])
+        == 0
+    )
+    # Sama koko (10 tavua) mutta eri sisältö: kokovertailu hyväksyy, tiiviste hylkää.
+    (kohdekansio / "a.parquet").write_bytes(b"y" * 10)
+    result = kopiot.main(
+        [*args, "--tiivisteet", str(julkaisu), "--tuote", "kiinteistot", "--kohdekansio", str(kohdekansio)]
+    )
+    assert result == 2
+
+
 def test_moduulina(lahde: Path, tmp_path: Path) -> None:
     """Työnkulku ajaa vertailun kirjaston moduulina."""
     kohde = listaus(tmp_path / "kohde.json", KOHDE, {"c.txt": 3})

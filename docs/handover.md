@@ -6,7 +6,7 @@
 >
 > Pohjasta luodussa projektissa tämä tiedosto korvataan heti projektin omalla tilalla.
 
-**Päivitetty:** 21.12.2026, #59 / fix/lahteet-raaka-tiiviste (raakatiivisteen attribuutit) · **main:** `fcf6714` (PR #71, 21.12.2026)
+**Päivitetty:** 21.12.2026, #62 / fix/kopiot-sha256 (kopioiden SHA-256-tarkistus) · **main:** `13da94d` (PR #72, 21.12.2026)
 
 ## Tila yhdellä silmäyksellä
 
@@ -27,7 +27,8 @@
 | #67 / perf/tilastot-gi-useat | Yhdistetty PR #69 | – |
 | #70 / chore/ponytail-pr-checks | Yhdistetty PR #58 | – |
 | #63 / fix/tarkistus-pakollinen-tyhja | Yhdistetty PR #71 | – |
-| #59 / fix/lahteet-raaka-tiiviste | PR avoinna | Raakatiiviste lasketaan Parquet-tiedostosta, joten attribuuttimuutokset havaitaan. |
+| #59 / fix/lahteet-raaka-tiiviste | Yhdistetty PR #72 | – |
+| #62 / fix/kopiot-sha256 | PR avoinna | Jäädytyksen kopioiden sisältö varmistetaan kohteesta ladattujen tiedostojen SHA-256-tiivisteillä kokovertailun lisäksi. |
 
 ## Odottaa ylläpitäjää
 
@@ -43,8 +44,9 @@
 
 ## Viimeisimmät muutokset (uusin ensin, enintään 10)
 
+- 21.12.2026 PR #72 yhdistetty: raakatiiviste sisältää attribuutit (#59).
+- 21.12.2026 #62: jäädytyksen kopioiden SHA-256-tarkistus (PR avoinna).
 - 21.12.2026 PR #71 yhdistetty: pakollinen sarake hylkää tyhjän merkkijonon (#63).
-- 21.12.2026 #59: raakatiiviste lasketaan Parquet-tiedostosta (PR avoinna).
 - 21.12.2026 PR #58 yhdistetty: Ponytail-tarkistukset ja Shortcut-yhteenveto (#70).
 - 21.12.2026 release v0.3.3 julkaistu (#66, #67).
 - 21.12.2026 PR #69 yhdistetty: `gi_tahti_useat` usealle naapurustolle (#67).
@@ -58,6 +60,6 @@
 
 ## Tiedossa olevat riskit ja huomiot
 
-- Auditoinnin avoimet riskit: #59 (PR avoinna), #60–#62 (R2-julkaisun eheys ja jäädytyksen tarkistus).
+- Auditoinnin avoimet riskit: #60–#62 (R2-julkaisun eheys ja jäädytyksen tarkistus; #62 PR avoinna).
 - Pohja on julkinen repo: handoveriin ei kirjoiteta yksityisten projektien tietoja.
 - Kirjaston tai uudelleenkäytettävän työnkulun rikkova muutos vaatii projekteilta tagin vaihdon (label `rikkova`).

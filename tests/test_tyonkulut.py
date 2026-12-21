@@ -57,6 +57,12 @@ def test_vienti_vain_onnistuneesta_julkaisusta() -> None:
     assert _lue("tarkistus-esimerkki.yml")[True]["workflow_run"]["workflows"] == [tyonkulku["name"]]
 
 
+def test_jaadytys_tarkistaa_kopioiden_tiivisteet() -> None:
+    koodi = _koodi("jaadytys.yml")
+    assert "--tiivisteet tulos/julkaisu.json --tuote" in koodi and "--kohdekansio tarkistus" in koodi
+    assert 's3 sync "s3://${R2_BUCKET}/${kohde}" tarkistus/' in koodi
+
+
 def test_jaadytys_kopioi_r2_yhteensopivasti() -> None:
     """R2 ei tue `aws s3 cp`:n bucketista bucketiin -kopion tagikäsittelyä."""
     koodi = _koodi("jaadytys.yml")

@@ -147,7 +147,12 @@ jobs:
                 --key "${kohde}${nimi}" --endpoint-url "$R2_ENDPOINT" > /dev/null
             done < puuttuvat.txt
             listaa "$kohde" > kohde.json
-            python -m paikka.kopiot lahde.json kohde.json "$lahde" "$kohde" --vaadi-taydellinen
+            # Kokovertailu on halpa esisuodatin; SHA-256 varmistaa, ettei kohteessa ole samankokoista väärää sisältöä.
+            mkdir -p tarkistus
+            python -m paikka.r2 s3 sync "s3://${R2_BUCKET}/${kohde}" tarkistus/ --endpoint-url "$R2_ENDPOINT" --no-progress
+            tuote=$(basename "${kohde%/}")
+            python -m paikka.kopiot lahde.json kohde.json "$lahde" "$kohde" --vaadi-taydellinen \
+              --tiivisteet tulos/julkaisu.json --tuote "$tuote" --kohdekansio tarkistus
             varmista_versio
           done < kopiot.tsv
           # Katalogin tilannekuva (nimet ja kuvaukset jäädytyshetkeltä), jos bucketissa on katalogi.
