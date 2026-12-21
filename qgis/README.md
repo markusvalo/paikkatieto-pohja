@@ -4,7 +4,7 @@ Nämä toimivat työkoneen QGIS 3.44:ssä ilman lisäasennuksia.
 
 | Tiedosto | Mitä se tekee |
 |---|---|
-| `lataa_tasot.py` | Lisää julkaistut tasot projektiin suoraan URL:sta ja käyttää repon tyylejä. Asetukset ovat tiedostossa `tasot.json`. |
+| `lataa_tasot.py` | Lisää vektori-, rasteri- ja WMS-tasot projektiin; asetukset ovat tiedostossa `tasot.json`. |
 | `processing/tarkista_aineisto.py` | Processing-työkalu, joka tarkistaa CRS:n, GK25-akselit, geometriat ja ääkköset. |
 | `tyylit/*.qml` | Tasojen tyylit. Tallenna QGISissa: *Tason ominaisuudet → Tyyli → Tallenna tyyli → QGIS-tasotyylitiedosto*. |
 | `mallit/*.model3` | Processing-mallit (graafinen mallintaja). |
@@ -33,6 +33,9 @@ Nämä toimivat työkoneen QGIS 3.44:ssä ilman lisäasennuksia.
   | `AWS_S3_ENDPOINT` | `<Account ID>.r2.cloudflarestorage.com` (ilman `https://`) |
   | `AWS_REGION` | `auto` |
   | `AWS_VIRTUAL_HOSTING` | `FALSE` |
+- WMS-asetus käyttää lähteen `url`-osoitetta ja pakollista `layers`-nimeä. `styles`, `format` ja `crs`
+  ovat valinnaisia (`image/png` ja projektin EPSG oletuksena); `peittavyys` on välillä 0–1. WMS näytetään
+  suoraan lähteestä eikä sitä tallenneta buckettiin. `example.org`-osoite `tasot.json`-esimerkissä on korvattava.
 - Jos ääkköset näkyvät väärin vanhassa Shapefilessa: *Ominaisuudet → Lähde → Datan
   koodaus*. Kokeile ensin UTF-8 ja sitten Windows-1252.
 - Skriptejä ei ole ajettu QGISissa ennen julkaisua. Python-paketin testit eivät kata niitä.

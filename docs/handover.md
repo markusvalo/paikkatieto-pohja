@@ -6,7 +6,7 @@
 >
 > Pohjasta luodussa projektissa tämä tiedosto korvataan heti projektin omalla tilalla.
 
-**Päivitetty:** 21.12.2026, #61 / docs/handover-audit-issues (auditoinnin bugit valmiit) · **main:** `d594047` (PR #75, 21.12.2026)
+**Päivitetty:** 21.12.2026, #24 / task/pohja-v040 (WMS-lataus ja tyylitestit) · **main:** `0bb7f7a` (PR #76, 21.12.2026)
 
 ## Tila yhdellä silmäyksellä
 
@@ -20,7 +20,7 @@
 | Asia | Tila | Seuraava askel |
 |---|---|---|
 | #16 Arkkitehtuuridokumentin malli (Mermaid) | Issue avoinna, v0.4.0 | Ei aloitettu. |
-| #24 QGIS: tasojen lataus WMS-tuella, tyylitestit ja Pilvitasot-plugin | Issue avoinna, v0.4.0 | Ei aloitettu. |
+| #24 QGIS: WMS-tasojen lataus ja tyylitestit | Valmis PR:ään, issuen rajaus päivitetty | WMS, QML-rakennetestit, esimerkki ja ohje valmiit. Ruff sekä kohdistetut testit läpäisevät; koko pytestissä ainoa virhe on vanha asennetun `paikka`-version ero (0.1.0 vs. 0.3.2). Pilvitasot-plugin rajattu pois, kunnes Espoo #45 siirtää sen julkiseen repositorioon. |
 | #25 Release-valmistelu v0.4.0 | Issue avoinna, v0.4.0 | Viimeisenä, kun muut on yhdistetty. |
 | #59–#63 Auditoinnin löydökset | Yhdistetty PR:issä #71–#75 | – |
 | #66 / feat/lahteet-lataa-tiedosto | Yhdistetty PR #68 | – |
@@ -47,6 +47,13 @@
 ## Viimeisimmät muutokset (uusin ensin, enintään 10)
 
 - 21.12.2026 PR #72 yhdistetty: raakatiiviste sisältää attribuutit (#59).
+- 21.12.2026 #24 rajattu: WMS-lataus ja tyylitestit; Pilvitasot-plugin jätetty pois Espoo #45:een asti.
+- 21.12.2026 #24: WMS-providerin lähteen muodostus, peittävyys ja duplikaattien ohitus toteutettu paikallisesti.
+- 21.12.2026 #24: WMS-lähteen muodostuksen ja QML-tyylien eheystestit lisätty.
+- 21.12.2026 #24: WMS-esimerkki ja asetusten dokumentaatio lisätty.
+- 21.12.2026 #24: QGISin latauspolun peittävyys ja duplikaatin ohitus testattu stubeilla.
+- 21.12.2026 #24: ruff ja koko testiajo tarkistettu; vain tunnettu paikallisen `paikka`-version ristiriita jäi.
+- 21.12.2026 #24:n rajatut tehtävät merkitty valmiiksi issuen kuvaukseen.
 - 21.12.2026 PR #73 yhdistetty: jäädytyksen kopioiden SHA-256-tarkistus (#62).
 - 21.12.2026 PR #75 yhdistetty: releaskuvauksen päivitys on idempotentti ja valmismerkki kirjoitetaan viimeisenä (#61).
 - 21.12.2026 PR #74 yhdistetty: vienti vaiheittain ja ehyen version lukupolku (#60).

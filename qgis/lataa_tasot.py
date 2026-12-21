@@ -11,6 +11,7 @@ Kun julkaisuputki päivittää aineiston, seuraava avaus näyttää uuden versio
 
 import json
 from pathlib import Path
+from urllib.parse import urlencode
 
 from qgis.core import (
     Qgis,
@@ -23,6 +24,18 @@ from qgis.core import (
 
 ASETUKSET: Path | None = None  # esim. Path(r"C:\Projektit\paikkatieto-pohja\qgis\tasot.json")
 LOKI = "Paikkatieto-pohja"
+
+
+def _wms_lahde(taso: dict, epsg: int) -> str:
+    """Muodosta QGISin WMS-providerille lähdeosoite asetuksista."""
+    parametrit = {
+        "url": taso["url"],
+        "layers": taso["layers"],
+        "styles": taso.get("styles", ""),
+        "format": taso.get("format", "image/png"),
+        "crs": taso.get("crs", f"EPSG:{epsg}"),
+    }
+    return urlencode(parametrit)
 
 
 def _asetustiedosto() -> Path:
@@ -42,9 +55,26 @@ def lataa() -> None:
     projekti.setCrs(QgsCoordinateReferenceSystem(f"EPSG:{asetukset.get('projektin_epsg', 3067)}"))
 
     for taso in asetukset["tasot"]:
-        lahde = taso["url"] if not taso["url"].startswith("http") else f"/vsicurl/{taso['url']}"
-        if taso.get("tyyppi", "vektori") == "rasteri":
-            kerros = QgsRasterLayer(lahde, taso["nimi"], "gdal")
+        tyyppi = taso.get("tyyppi", "vektori")
+        if tyyppi == "wms":
+            lahde = _wms_lahde(taso, asetukset.get("projektin_epsg", 3067))
+            provider = "wms"
+        else:
+            lahde = taso["url"] if not taso["url"].startswith("http") else f"/vsicurl/{taso['url']}"
+            provider = "gdal" if tyyppi == "rasteri" else "ogr"
+        duplikaatti = any(
+            kerros.source() == lahde and kerros.providerType() == provider for kerros in projekti.mapLayers().values()
+        )
+        if duplikaatti:
+            QgsMessageLog.logMessage(f"Ohitetaan jo lisätty taso: {taso['nimi']}", LOKI, Qgis.Info)
+            continue
+        if tyyppi in {"rasteri", "wms"}:
+            kerros = QgsRasterLayer(lahde, taso["nimi"], provider)
+            if tyyppi == "wms":
+                peittavyys = float(taso.get("peittavyys", 1))
+                if not 0 <= peittavyys <= 1:
+                    raise ValueError(f"WMS-tason peittävyyden pitää olla välillä 0–1: {taso['nimi']}")
+                kerros.setOpacity(peittavyys)
         else:
             kerros = QgsVectorLayer(lahde, taso["nimi"], "ogr")
             kerros.setProviderEncoding("UTF-8")
@@ -59,4 +89,5 @@ def lataa() -> None:
         QgsMessageLog.logMessage(f"Lisätty: {taso['nimi']}", LOKI, Qgis.Info)
 
 
-lataa()
+if __name__ == "__main__":
+    lataa()
