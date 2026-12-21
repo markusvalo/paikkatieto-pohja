@@ -545,29 +545,37 @@ def hae(
 def tallenna_raaka(gdf: gpd.GeoDataFrame, lahde: Lahde, juuri: Path) -> Path | None:
     """Tallenna raakadata ja metatiedot hakemistoon ``juuri/<lähde>/``.
 
-    Tallennus ohitetaan, jos sisältö ei ole muuttunut edellisestä hausta (SHA-256).
+    Tiiviste lasketaan kirjoitettavasta Parquet-tiedostosta, joten myös attribuuttien, sarakkeiden ja CRS:n
+    muutokset havaitaan. Tallennus ohitetaan, jos sisältö ei ole muuttunut edellisestä hausta (SHA-256).
 
     Returns:
         Tallennetun GeoParquet-tiedoston polku tai None, jos aineisto ei muuttunut.
     """
     kansio = juuri / lahde.id
     kansio.mkdir(parents=True, exist_ok=True)
-    tiiviste = hashlib.sha256(gdf.to_wkb(hex=True).to_json(force_ascii=False).encode("utf-8")).hexdigest()
+    data_polku = kansio / f"{lahde.id}.parquet"
+    valiaikainen = data_polku.with_suffix(".tmp")
+    gdf.to_parquet(valiaikainen, index=False)
+    tiiviste = hashlib.sha256()
+    with valiaikainen.open("rb") as f:
+        for pala in iter(lambda: f.read(1 << 20), b""):
+            tiiviste.update(pala)
+    hajautus = tiiviste.hexdigest()
     meta_polku = kansio / "metatiedot.json"
     if meta_polku.exists():
         edellinen = json.loads(meta_polku.read_text(encoding="utf-8"))
-        if edellinen.get("sha256") == tiiviste:
+        if edellinen.get("sha256") == hajautus:
+            valiaikainen.unlink(missing_ok=True)
             logger.info("Lähde %s ei ole muuttunut – ei tallenneta.", lahde.id)
             return None
 
-    data_polku = kansio / f"{lahde.id}.parquet"
-    gdf.to_parquet(data_polku, index=False)
+    valiaikainen.replace(data_polku)
     metatiedot = {
         **{k: v for k, v in asdict(lahde).items() if k not in {"api_avain_env", "lisaparametrit"}},
         "url": peita_avaimet(lahde.url),
         "haettu": datetime.now(UTC).isoformat(timespec="seconds"),
         "kohteita": len(gdf),
-        "sha256": tiiviste,
+        "sha256": hajautus,
     }
     meta_polku.write_text(json.dumps(metatiedot, ensure_ascii=False, indent=2), encoding="utf-8")
     return data_polku

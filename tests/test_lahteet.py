@@ -130,6 +130,20 @@ def test_raakadata_tallennetaan_vain_muuttuessa(tmp_path: Path, tontti: gpd.GeoD
     assert "salainen" not in meta and "CC BY 4.0" in meta
 
 
+def test_raakadata_tallentuu_attribuutin_muuttuessa(tmp_path: Path, tontti: gpd.GeoDataFrame) -> None:
+    lahde = lahteet.Lahde(
+        id="t", nimi="t", tyyppi="tiedosto", url="https://a.fi/x", epsg=3879, lisenssi="CC BY 4.0", attribuutio="Testi"
+    )
+    assert lahteet.tallenna_raaka(tontti, lahde, tmp_path) is not None
+    muutettu = tontti.copy()
+    muutettu.loc[0, "osoite"] = "Uusi osoite 2"
+    assert lahteet.tallenna_raaka(muutettu, lahde, tmp_path) is not None
+    assert lahteet.tallenna_raaka(muutettu, lahde, tmp_path) is None
+    muutettu_geometria = muutettu.copy()
+    muutettu_geometria["geometry"] = muutettu_geometria.geometry.buffer(1)
+    assert lahteet.tallenna_raaka(muutettu_geometria, lahde, tmp_path) is not None
+
+
 def test_http_virhe_ei_paljasta_avainta(monkeypatch: pytest.MonkeyPatch) -> None:
     import requests
 
