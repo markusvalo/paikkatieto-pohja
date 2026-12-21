@@ -145,8 +145,10 @@ def tarkista(
     for sarake in pakolliset:
         if sarake not in gdf.columns:
             ongelmat.append(Ongelma("virhe", "sarake_puuttuu", f"Pakollinen sarake '{sarake}' puuttuu."))
-        elif (n := int(gdf[sarake].isna().sum())) > 0:
-            ongelmat.append(Ongelma("virhe", "sarake_tyhja", f"Sarakkeessa '{sarake}' on {n} tyhjää arvoa."))
+        else:
+            puuttuvat = gdf[sarake].isna() | gdf[sarake].astype("string").str.strip().eq("")
+            if (n := int(puuttuvat.sum())) > 0:
+                ongelmat.append(Ongelma("virhe", "sarake_tyhja", f"Sarakkeessa '{sarake}' on {n} tyhjää arvoa."))
 
     # --- Tekstit ja merkistö ---
     for o in merkisto.tarkista_tekstit(gdf):

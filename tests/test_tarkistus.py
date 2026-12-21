@@ -50,6 +50,15 @@ def test_pakollinen_sarake(tontti: gpd.GeoDataFrame) -> None:
     assert "sarake_puuttuu" in _koodit(tarkistus.tarkista(tontti, pakolliset=["rakennustunnus"]))
 
 
+@pytest.mark.parametrize("arvo", ["", "   ", None])
+def test_pakollinen_sarake_hylkaa_tyhjan_ja_valilyonnit(tontti: gpd.GeoDataFrame, arvo: object) -> None:
+    tontti.loc[0, "kiinteistotunnus"] = arvo
+    ongelmat = tarkistus.tarkista(tontti, pakolliset=["kiinteistotunnus"])
+    assert [(o.koodi, o.viesti) for o in ongelmat] == [
+        ("sarake_tyhja", "Sarakkeessa 'kiinteistotunnus' on 1 tyhjää arvoa.")
+    ]
+
+
 def test_mojibake_on_virhe(tontti: gpd.GeoDataFrame) -> None:
     tontti["osoite"] = "Ã„yrÃ¤pÃ¤Ã¤ntie 1"
     with pytest.raises(tarkistus.TarkistusVirhe):
