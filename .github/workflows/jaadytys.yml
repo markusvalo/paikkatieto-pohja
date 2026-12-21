@@ -166,16 +166,32 @@ jobs:
             python -m paikka.r2 s3api copy-object --bucket "$R2_BUCKET" --copy-source "${R2_BUCKET}/katalogi.json" \
               --key "julkaisut/${VERSIO}/katalogi.json" --endpoint-url "$R2_ENDPOINT" > /dev/null
           fi
-          python -m paikka.r2 s3 cp tulos/julkaisu.json "s3://${R2_BUCKET}/julkaisut/${VERSIO}/julkaisu.json" \
-            --endpoint-url "$R2_ENDPOINT" --no-progress
-
       - name: Lisää jäädytetty data releasen kuvaukseen
         run: |
           id=$(gh api "repos/${{ github.repository }}/releases/tags/${VERSIO}" --jq .id)
-          vanha=$(gh api "repos/${{ github.repository }}/releases/${id}" --jq '.body // ""')
-          printf '%s\n\n%s' "$vanha" "$(cat tulos/julkaisu.md)" > runko.md
+          gh api "repos/${{ github.repository }}/releases/${id}" --jq '.body // ""' > vanha.md
+          python - <<'PY'
+          from pathlib import Path
+
+          vanha = Path("vanha.md").read_text(encoding="utf-8").strip()
+          alku, loppu = "<!-- paikka-jaadytys:alku -->", "<!-- paikka-jaadytys:loppu -->"
+          if (alku in vanha) != (loppu in vanha):
+              raise SystemExit("Releasen kuvauksen jäädytysmerkit eivät täsmää.")
+          if alku in vanha:
+              alku_i, loppu_i = vanha.index(alku), vanha.index(loppu) + len(loppu)
+              vanha = f"{vanha[:alku_i].rstrip()}\n\n{vanha[loppu_i:].lstrip()}".strip()
+          jaadytys = Path("tulos/julkaisu.md").read_text(encoding="utf-8").strip()
+          lohko = f"{alku}\n{jaadytys}\n{loppu}"
+          Path("runko.md").write_text(f"{vanha}\n\n{lohko}".strip() + "\n", encoding="utf-8")
+          PY
           gh api -X PATCH "repos/${{ github.repository }}/releases/${id}" -F body=@runko.md --jq .html_url
           cat tulos/julkaisu.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Merkitse jäädytys valmiiksi
+        # Tämä on uudelleenajon valmismerkki; julkaisu.json kirjoitetaan vasta onnistuneen GitHub-päivityksen jälkeen.
+        run: |
+          python -m paikka.r2 s3 cp tulos/julkaisu.json "s3://${R2_BUCKET}/julkaisut/${VERSIO}/julkaisu.json" \
+            --endpoint-url "$R2_ENDPOINT" --no-progress
 
       - name: Ilmoita epäonnistumisesta
         if: failure()
