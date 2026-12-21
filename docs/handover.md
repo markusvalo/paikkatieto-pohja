@@ -6,13 +6,13 @@
 >
 > Pohjasta luodussa projektissa tämä tiedosto korvataan heti projektin omalla tilalla.
 
-**Päivitetty:** 16.12.2026, #55 ja #57 / PR #56 (handover-käytäntö, kalenteriin sidottu testi) · **main:** `d83b3ea` (PR #54, 13.12.2026)
+**Päivitetty:** 21.12.2026, auditoinnin löydökset #59–#63 ja handover #64 · **main:** `7e23781` (PR #56, 16.12.2026)
 
 ## Tila yhdellä silmäyksellä
 
 - **Uusin release:** v0.3.2 (13.12.2026): käyttöalueen nimetty poikkeus myös hakuun (PR #52). Projektit
   kutsuvat kirjastoa ja uudelleenkäytettäviä työnkulkuja tagilla.
-- **Työn alla:** milestone v0.4.0 – Pilvijulkaisu (3 avointa, 2 suljettu).
+- **Työn alla:** milestone v0.4.0 – Pilvijulkaisu (8 avointa, 2 suljettu).
 - Julkaistut milestonet v0.3.0, v0.3.1 ja v0.3.2 suljettu 16.12.2026 (0 avointa tehtävää).
 
 ## Keskeneräinen työ
@@ -22,12 +22,11 @@
 | #16 Arkkitehtuuridokumentin malli (Mermaid) | Issue avoinna, v0.4.0 | Ei aloitettu. |
 | #24 QGIS: tasojen lataus WMS-tuella, tyylitestit ja Pilvitasot-plugin | Issue avoinna, v0.4.0 | Ei aloitettu. |
 | #25 Release-valmistelu v0.4.0 | Issue avoinna, v0.4.0 | Viimeisenä, kun muut on yhdistetty. |
-| #57 Testi `test_muuttumatonta_tuotetta_ei_arkistoida` vanhenee | Korjattu PR #56:ssa (versiot nykyhetkestä), v0.4.0 | Main on punainen, kunnes PR #56 yhdistetään. |
-| #55, #57 / PR #56 Handover-käytäntö ja testikorjaus | PR avoinna | Ylläpitäjä yhdistää. |
+| #59–#63 Auditoinnin löydökset | Issueet avoinna, v0.4.0 | Ks. issueet ja korjausehdotukset. |
 
 ## Odottaa ylläpitäjää
 
-- PR #56:n yhdistäminen (korjaa myös mainin punaisen CI:n, #57).
+- Ei avoimia ylläpitäjän toimenpiteitä.
 
 ## Ympäristö
 
@@ -39,9 +38,9 @@
 
 ## Viimeisimmät muutokset (uusin ensin, enintään 10)
 
+- 21.12.2026: koko repon auditointi; löydökset issueina #59–#63 ja handover #64.
+- 16.12.2026 PR #56 yhdistetty: #55 ja #57 (#57 testi korjattu, handover-käytäntö).
 - 16.12.2026 PR #56: *Handover*-tarkistus kaatuu myös, jos `docs/handover.md` poistetaan tai tyhjennetään; hookin otsakkeesta väärä issue-viite pois (katselmointi).
-- 16.12.2026 #57 / PR #56: kalenteriin sidottu testi korjattu (versiot nykyhetkestä); milestonet v0.3.0–v0.3.2 suljettu.
-- 16.12.2026 #55 / PR #56: handover-käytäntö, tämä tiedosto, työnkulku *Handover* ja SessionStart-hook (PR avoinna).
 - 13.12.2026 PR #54: release-valmistelu v0.3.2.
 - 13.12.2026 PR #52: käyttöalueen poikkeus myös hakuun.
 - 11.12.2026 PR #49, #50: release-valmistelu v0.3.1, README-malli ja pikaopas ajan tasalle.
@@ -52,7 +51,6 @@
 
 ## Tiedossa olevat riskit ja huomiot
 
-- Mainin CI:n *testit* kaatuu 16.12.2026 alkaen kalenteriin sidotun testin takia (#57), kunnes PR #56 yhdistetään.
-  Testeissä ei käytetä kiinteitä päivämääriä, joita säilytysaika (`voimassa`) karsii.
+- Auditoinnin korkean prioriteetin avoimet riskit: #59 (raakatiivisteen attribuuttisokeus); keskitaso #60–#63 (R2-julkaisun eheys ja jäädytyksen tarkistus).
 - Pohja on julkinen repo: handoveriin ei kirjoiteta yksityisten projektien tietoja.
 - Kirjaston tai uudelleenkäytettävän työnkulun rikkova muutos vaatii projekteilta tagin vaihdon (label `rikkova`).
