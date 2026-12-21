@@ -167,6 +167,58 @@ def test_http_virhe_ei_paljasta_avainta(monkeypatch: pytest.MonkeyPatch) -> None
     assert istunto.params["api-key"] == "salainen"  # välilyönnit ja rivinvaihto poistettu
 
 
+def test_lataa_tiedosto_streamaa_ja_kirjoittaa_metatiedot(tmp_path: Path) -> None:
+    import hashlib
+    import json
+
+    class _Vastaus:
+        def __enter__(self) -> _Vastaus:
+            return self
+
+        def __exit__(self, *_: object) -> None:
+            return None
+
+        def raise_for_status(self) -> None:
+            return None
+
+        def iter_content(self, chunk_size: int) -> list[bytes]:
+            assert chunk_size > 0
+            return [b"abc", b"def"]
+
+    class _LatausIstunto:
+        def get(self, url: str, stream: bool = False, timeout: float = 0) -> _Vastaus:
+            assert stream and timeout == lahteet.AIKAKATKAISU_S
+            return _Vastaus()
+
+    lahde = lahteet.Lahde(
+        id="paketti",
+        nimi="Paketti",
+        tyyppi="gtfs",
+        url="https://esim.fi/gtfs/hsl.zip?api-key=salainen",
+        epsg=4326,
+        lisenssi="CC BY 4.0",
+        attribuutio="Testi",
+    )
+    polku = lahteet.lataa_tiedosto(lahde, tmp_path, istunto=_LatausIstunto())
+    assert polku == tmp_path / "hsl.zip" and polku.read_bytes() == b"abcdef"
+    assert not (tmp_path / "hsl.osittain").exists()
+    meta = json.loads((tmp_path / "metatiedot.json").read_text(encoding="utf-8"))
+    assert meta["lahde"] == "paketti"
+    assert meta["sha256"] == hashlib.sha256(b"abcdef").hexdigest()
+    assert meta["koko_tavua"] == 6
+    assert meta["url"] == "https://esim.fi/gtfs/hsl.zip" and "salainen" not in meta["url"]
+    assert meta["lisenssi"] == "CC BY 4.0" and meta["attribuutio"] == "Testi"
+    assert meta["haettu"].endswith("+00:00")
+
+
+def test_lataa_tiedosto_vaatii_tiedostonimen(tmp_path: Path) -> None:
+    lahde = lahteet.Lahde(
+        id="x", nimi="x", tyyppi="gtfs", url="https://esim.fi/", lisenssi="x", attribuutio="x", epsg=4326
+    )
+    with pytest.raises(ValueError, match="tiedostonimi"):
+        lahteet.lataa_tiedosto(lahde, tmp_path)
+
+
 def test_kohteen_id_sailyy() -> None:
     lahde = lahteet.Lahde(
         id="t",

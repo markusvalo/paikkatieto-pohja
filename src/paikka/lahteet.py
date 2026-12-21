@@ -22,7 +22,7 @@ import os
 import re
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field, replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, tzinfo
 from pathlib import Path
 from typing import Any, Literal, Protocol
 from urllib.parse import urlsplit, urlunsplit
@@ -113,6 +113,52 @@ def peita_avaimet(url: str) -> str:
     """Poista kyselyparametrit URL:sta lokia ja metatietoja varten."""
     osat = urlsplit(url)
     return urlunsplit((osat.scheme, osat.netloc, osat.path, "", ""))
+
+
+def lataa_tiedosto(
+    lahde: Lahde,
+    kohde: Path,
+    istunto: _Istunto | None = None,
+    aikavyohyke: tzinfo = UTC,
+) -> Path:
+    """Lataa tiedostolähteen raakadataksi ja kirjoita metatiedot.
+
+    Tiedostonimi otetaan lähteen URL:n polusta. Data kirjoitetaan ensin ``.osittain``-päätteellä
+    olevaan väliaikaistiedostoon ja nimetään vasta onnistuneen latauksen jälkeen.
+
+    Returns:
+        Ladatun tiedoston polku.
+
+    Raises:
+        ValueError: Jos lähteen URL:sta ei saada tiedostonimeä.
+    """
+    nimi = Path(urlsplit(lahde.url).path).name
+    if not nimi:
+        raise ValueError(f"Lähteeltä {lahde.id} puuttuu tiedostonimi URL:sta.")
+    istunto = istunto or luo_istunto()
+    kohde.mkdir(parents=True, exist_ok=True)
+    polku = kohde / nimi
+    valiaikainen = polku.with_suffix(".osittain")
+    logger.info("Ladataan %s", peita_avaimet(lahde.url))
+    with istunto.get(lahde.url, stream=True, timeout=AIKAKATKAISU_S) as vastaus:
+        vastaus.raise_for_status()
+        tiiviste = hashlib.sha256()
+        with valiaikainen.open("wb") as f:
+            for pala in vastaus.iter_content(chunk_size=1 << 20):
+                f.write(pala)
+                tiiviste.update(pala)
+    valiaikainen.replace(polku)
+    meta = {
+        "lahde": lahde.id,
+        "url": peita_avaimet(lahde.url),
+        "haettu": datetime.now(aikavyohyke).isoformat(timespec="seconds"),
+        "sha256": tiiviste.hexdigest(),
+        "koko_tavua": polku.stat().st_size,
+        "lisenssi": lahde.lisenssi,
+        "attribuutio": lahde.attribuutio,
+    }
+    (kohde / "metatiedot.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    return polku
 
 
 def _api_avain(lahde: Lahde) -> dict[str, str]:
