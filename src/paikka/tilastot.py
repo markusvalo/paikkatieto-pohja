@@ -7,6 +7,7 @@ Menetelmät, tulkinta ja lähteet: docs/menetelmat/trendit-ja-keskittymat.md.
     ruutunaapurit   kuningas- (8) tai tornisuhde (4) säännöllisessä ruudukossa
     morans_i        globaali Moranin I, rivistandardoitu W, permutaatio-p (Anselin 1995)
     gi_tahti        Getis–Ord Gi* (Getis & Ord 1992, Ord & Getis 1995), z ja ehdollinen permutaatio-p
+    gi_tahti_useat  Gi* usealle naapurustolle samalla solukierroksella ja permutaatioindekseillä
     fdr_bh          Benjamini & Hochberg (1995): väärien löydösten osuuden korjaus
     riittavat_permutaatiot  permutaatioiden määrä, jolla FDR voi löytää merkitseviä
 
@@ -153,6 +154,60 @@ def gi_tahti(
         z_perm = (x[otos].sum(axis=1) + x[i] - keskiarvo * w) / nimittaja
         p[i] = ((np.abs(z_perm) >= abs(z[i])).sum() + 1) / (permutaatiot + 1)
     return z, p
+
+
+def gi_tahti_useat(
+    x: ArrayLike,
+    naapurustot: Sequence[list[np.ndarray]],
+    permutaatiot: int = PERMUTAATIOT,
+    siemen: int = SIEMEN,
+) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Getis–Ord Gi* usealle naapuruusmääritelmälle samassa solukierroksessa.
+
+    Ehdollinen permutaatio tehdään kuten ``gi_tahti``-funktiossa, mutta permutaatioindeksit arvotaan
+    solua kohti vain kerran suurimmalle naapurimäärälle ja samaa indeksimatriisia käytetään kaikille
+    naapurustoille. Näin esimerkiksi kuningas- ja torninaapurustot eivät arvo samoja ruutuja kahteen
+    kertaan (#212).
+
+    Args:
+        x: Solujen arvot.
+        naapurustot: Lista naapuruuslistoja; jokaisessa listassa on yksi naapuritaulukko per solu.
+        permutaatiot: Permutaatioiden määrä solua kohti.
+        siemen: Satunnaislukujen siemen.
+
+    Returns:
+        Lista ``(z, p)``-pareja samassa järjestyksessä kuin ``naapurustot``. Saarekkeille NaN.
+
+    Raises:
+        ValueError: Jos naapuruston pituus ei vastaa aineiston pituutta.
+    """
+    arvot = np.asarray(x, dtype=float)
+    n = len(arvot)
+    if any(len(ns) != n for ns in naapurustot):
+        raise ValueError("Jokaisessa naapurustossa on oltava sama määrä soluja kuin aineistossa.")
+    tulos = [(np.full(n, np.nan), np.full(n, np.nan)) for _ in naapurustot]
+    keskiarvo = arvot.mean()
+    s = math.sqrt(max((arvot**2).mean() - keskiarvo**2, 0.0))
+    if n < 3 or s == 0:
+        return tulos
+    rng = np.random.default_rng(siemen)
+    for i in range(n):
+        naap = [ns[i] for ns in naapurustot]
+        kmax = max((len(a) for a in naap), default=0)
+        if kmax == 0:
+            continue
+        otos = rng.integers(0, n - 1, size=(permutaatiot, kmax))
+        otos += otos >= i  # ohita ruutu itse
+        for (z, p), a in zip(tulos, naap, strict=True):
+            k = len(a)
+            if k == 0:
+                continue
+            w = k + 1
+            nimittaja = s * math.sqrt((n * w - w**2) / (n - 1))
+            z[i] = (arvot[a].sum() + arvot[i] - keskiarvo * w) / nimittaja
+            z_perm = (arvot[otos[:, :k]].sum(axis=1) + arvot[i] - keskiarvo * w) / nimittaja
+            p[i] = ((np.abs(z_perm) >= abs(z[i])).sum() + 1) / (permutaatiot + 1)
+    return tulos
 
 
 def fdr_bh(p: ArrayLike, alfa: float = 0.05) -> np.ndarray:

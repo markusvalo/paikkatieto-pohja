@@ -71,6 +71,41 @@ def test_gi_tahti_saarekkeet_ja_vakio() -> None:
     assert np.isnan(z).all()
 
 
+def test_gi_tahti_useat_jakaa_permutaatiot_kerran(monkeypatch: pytest.MonkeyPatch) -> None:
+    k = _ruudukko(6)
+    kuningas = t.ruutunaapurit(k, 250)
+    torni = t.ruutunaapurit(k, 250, "torni")
+    alkuperainen = np.random.default_rng
+    luotu: list[LaskevaRng] = []
+
+    class LaskevaRng:
+        def __init__(self, rng: np.random.Generator) -> None:
+            self.rng = rng
+            self.kutsut = 0
+
+        def integers(self, *args: object, **kwargs: object) -> np.ndarray:
+            self.kutsut += 1
+            return self.rng.integers(*args, **kwargs)
+
+    def default_rng(siemen: int) -> LaskevaRng:
+        rng = LaskevaRng(alkuperainen(siemen))
+        luotu.append(rng)
+        return rng
+
+    monkeypatch.setattr(t.np.random, "default_rng", default_rng)
+    x = np.arange(len(k), dtype=float)
+    (z1, p1), (z2, p2) = t.gi_tahti_useat(x, [kuningas, torni], permutaatiot=99, siemen=7)
+    assert len(luotu) == 1
+    # Yksi arvonta solua kohti, jolla on vähintään yksi naapuri jossakin naapurustossa.
+    assert luotu[0].kutsut == sum(1 for i in range(len(k)) if len(kuningas[i]) or len(torni[i]))
+    assert np.array_equal(z1, t.gi_tahti(x, kuningas, 99, 7)[0])
+    assert np.array_equal(z2, t.gi_tahti(x, torni, 99, 7)[0])
+    assert np.all((p1[~np.isnan(p1)] > 0) & (p1[~np.isnan(p1)] <= 1))
+    assert np.all((p2[~np.isnan(p2)] > 0) & (p2[~np.isnan(p2)] <= 1))
+    with pytest.raises(ValueError, match="sama määrä"):
+        t.gi_tahti_useat(x, [kuningas, torni[:-1]])
+
+
 def test_fdr_bh() -> None:
     p = np.array([0.001, 0.008, 0.039, 0.041, 0.042, 0.06, 0.074, 0.205, np.nan])
     # Benjamini & Hochberg (1995) -esimerkin tapaan: rajat 0,05·k/m, m = 8 (NaN ei mukana)
