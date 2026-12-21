@@ -126,10 +126,15 @@ jobs:
             b="s3://${R2_BUCKET}"
             python -m paikka.r2 s3 cp "${tuote}${VERSIO}/" "${b}/arkisto/${nimi}/${VERSIO}/" --recursive --endpoint-url "$R2_ENDPOINT" --no-progress
             python -m paikka.r2 s3 sync "${tuote}${VERSIO}/" "${b}/${nimi}/uusin/" --delete --endpoint-url "$R2_ENDPOINT" --no-progress
-            python -m paikka.r2 s3 cp "${tuote}versiot.json" "${b}/${nimi}/versiot.json" --endpoint-url "$R2_ENDPOINT" --no-progress
             echo "### ${nimi}: versio ${VERSIO}" >> "$GITHUB_STEP_SUMMARY"
             echo "- QGIS: \`/vsis3/${R2_BUCKET}/${nimi}/uusin/\`" >> "$GITHUB_STEP_SUMMARY"
             echo "- Arkisto: \`arkisto/${nimi}/${VERSIO}/\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+          # Versioluettelot ovat julkaisuosoittimia: päivitä vasta kun kaikkien tuotteiden data on valmis.
+          for tuote in dist/*/; do
+            nimi=$(basename "$tuote")
+            python -m paikka.r2 s3 cp "${tuote}versiot.json" "s3://${R2_BUCKET}/${nimi}/versiot.json" \
+              --endpoint-url "$R2_ENDPOINT" --no-progress
           done
           etuliite=$(python -c 'import sys; from pathlib import Path; from paikka.rakenne import lue_asetukset; print(lue_asetukset(Path(sys.argv[1])).get("etuliite", ""))' "$ASETUKSET")
           for gpkg in artefakti/${etuliite:+${etuliite}_}*.gpkg; do

@@ -6,7 +6,7 @@
 >
 > Pohjasta luodussa projektissa tämä tiedosto korvataan heti projektin omalla tilalla.
 
-**Päivitetty:** 21.12.2026, #62 / fix/kopiot-sha256 (kopioiden SHA-256-tarkistus) · **main:** `13da94d` (PR #72, 21.12.2026)
+**Päivitetty:** 21.12.2026, #60 / fix/vienti-julkaisu-jarjestys (vienti vaiheittain) · **main:** `39bd562` (PR #73, 21.12.2026)
 
 ## Tila yhdellä silmäyksellä
 
@@ -22,13 +22,14 @@
 | #16 Arkkitehtuuridokumentin malli (Mermaid) | Issue avoinna, v0.4.0 | Ei aloitettu. |
 | #24 QGIS: tasojen lataus WMS-tuella, tyylitestit ja Pilvitasot-plugin | Issue avoinna, v0.4.0 | Ei aloitettu. |
 | #25 Release-valmistelu v0.4.0 | Issue avoinna, v0.4.0 | Viimeisenä, kun muut on yhdistetty. |
-| #59–#63 Auditoinnin löydökset | Issueet avoinna, v0.4.0 | Ks. issueet ja korjausehdotukset. |
+| #59–#63 Auditoinnin löydökset | #59, #62, #63 yhdistetty; #60 PR avoinna, #61 issue avoinna | Ks. issueet ja korjausehdotukset. |
 | #66 / feat/lahteet-lataa-tiedosto | Yhdistetty PR #68 | – |
 | #67 / perf/tilastot-gi-useat | Yhdistetty PR #69 | – |
 | #70 / chore/ponytail-pr-checks | Yhdistetty PR #58 | – |
 | #63 / fix/tarkistus-pakollinen-tyhja | Yhdistetty PR #71 | – |
 | #59 / fix/lahteet-raaka-tiiviste | Yhdistetty PR #72 | – |
-| #62 / fix/kopiot-sha256 | PR avoinna | Jäädytyksen kopioiden sisältö varmistetaan kohteesta ladattujen tiedostojen SHA-256-tiivisteillä kokovertailun lisäksi. |
+| #62 / fix/kopiot-sha256 | Yhdistetty PR #73 | – |
+| #60 / fix/vienti-julkaisu-jarjestys | PR avoinna | Kaikki `uusin/`-hakemistot ennen versioluetteloita, katalogi viimeisenä; eheä lukupolku dokumentoitu. |
 
 ## Odottaa ylläpitäjää
 
@@ -45,7 +46,8 @@
 ## Viimeisimmät muutokset (uusin ensin, enintään 10)
 
 - 21.12.2026 PR #72 yhdistetty: raakatiiviste sisältää attribuutit (#59).
-- 21.12.2026 #62: jäädytyksen kopioiden SHA-256-tarkistus (PR avoinna).
+- 21.12.2026 PR #73 yhdistetty: jäädytyksen kopioiden SHA-256-tarkistus (#62).
+- 21.12.2026 #60: vienti vaiheittain ja ehyen version lukupolku (PR avoinna).
 - 21.12.2026 PR #71 yhdistetty: pakollinen sarake hylkää tyhjän merkkijonon (#63).
 - 21.12.2026 PR #58 yhdistetty: Ponytail-tarkistukset ja Shortcut-yhteenveto (#70).
 - 21.12.2026 release v0.3.3 julkaistu (#66, #67).
@@ -60,6 +62,6 @@
 
 ## Tiedossa olevat riskit ja huomiot
 
-- Auditoinnin avoimet riskit: #60–#62 (R2-julkaisun eheys ja jäädytyksen tarkistus; #62 PR avoinna).
+- Auditoinnin avoimet riskit: #60 (PR avoinna), #61 (R2-jäädytyksen uusinta-ajon eheys).
 - Pohja on julkinen repo: handoveriin ei kirjoiteta yksityisten projektien tietoja.
 - Kirjaston tai uudelleenkäytettävän työnkulun rikkova muutos vaatii projekteilta tagin vaihdon (label `rikkova`).

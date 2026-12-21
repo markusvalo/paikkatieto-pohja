@@ -36,6 +36,10 @@ pohjasta luotuihin projekteihin, jotta lukija (QGIS-plugin) ei tarvitse projekti
 - **Arkisto on puskuri, ei historia.** Pysyvä historia on `julkaisut/`. Jäädytys kopioi vanhentuneen
   arkistoversion tilalle saman version `<tuote>/uusin/`-kansiosta ja tarkistaa, ettei vienti vaihtanut
   versiota kesken kopioinnin.
+- **Vienti ei ole atominen.** Se kirjoittaa kaikkien tuotteiden version `uusin/`-hakemistoihin ennen
+  `versiot.json`-osoittimien päivitystä ja `katalogi.json`-tiedostoa viimeisenä. Johdonmukaista
+  versiotallennetta tarvitseva lukija käyttää `versiot.json`:n yksittäisen version `polku`-arvoa
+  (`arkisto/<tuote>/<versio>/`), ei muuttuvaa `uusin/`-hakemistoa.
 - **Asetukset** ovat projektin `config/julkaisu.yaml`-tiedostossa (etuliite, säilytysaika, tuotteiden
   kuvaukset ja lähteet). Bucketin nimi ja tunnukset ovat repon muuttujissa ja salaisuuksissa, eivät koodissa.
 - **Tunnukset:** CI:llä luku- ja kirjoitustunnus vain projektin bucketiin, QGISilla lukutunnus.

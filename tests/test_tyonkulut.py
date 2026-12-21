@@ -63,6 +63,15 @@ def test_jaadytys_tarkistaa_kopioiden_tiivisteet() -> None:
     assert 's3 sync "s3://${R2_BUCKET}/${kohde}" tarkistus/' in koodi
 
 
+def test_vienti_paivittaa_uusin_ennen_versioluetteloita_ja_katalogia() -> None:
+    koodi = _koodi("vienti.yml")
+    assert koodi.count("for tuote in dist/*/; do") == 2
+    uusin = koodi.index('sync "${tuote}${VERSIO}/"')
+    versiot = koodi.index('s3 cp "${tuote}versiot.json"')
+    katalogi = koodi.index("s3 cp dist/katalogi.json")
+    assert uusin < versiot < katalogi
+
+
 def test_jaadytys_kopioi_r2_yhteensopivasti() -> None:
     """R2 ei tue `aws s3 cp`:n bucketista bucketiin -kopion tagikäsittelyä."""
     koodi = _koodi("jaadytys.yml")
