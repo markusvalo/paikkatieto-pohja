@@ -6,7 +6,7 @@
 >
 > Pohjasta luodussa projektissa tämä tiedosto korvataan heti projektin omalla tilalla.
 
-**Päivitetty:** 21.12.2026, #24 / task/pohja-v040 (WMS-lataus ja tyylitestit) · **main:** `0bb7f7a` (PR #76, 21.12.2026)
+**Päivitetty:** 21.12.2026, #16 / task/pohja-architecture (arkkitehtuuridokumentti) · **main:** `9e0909a` (PR #77, 21.12.2026)
 
 ## Tila yhdellä silmäyksellä
 
@@ -19,8 +19,8 @@
 
 | Asia | Tila | Seuraava askel |
 |---|---|---|
-| #16 Arkkitehtuuridokumentin malli (Mermaid) | Issue avoinna, v0.4.0 | Ei aloitettu. |
-| #24 QGIS: WMS-tasojen lataus ja tyylitestit | PR #77 avoinna, CI tarkistetaan | WMS, QML-rakennetestit, esimerkki ja ohje valmiit. Ruff sekä kohdistetut testit läpäisevät; koko pytestissä ainoa virhe on vanha asennetun `paikka`-version ero (0.1.0 vs. 0.3.2). Pilvitasot-plugin rajattu pois, kunnes Espoo #45 siirtää sen julkiseen repositorioon. |
+| #16 Arkkitehtuuridokumentin malli (Mermaid) | PR #78 avoinna | `docs/arkkitehtuuri.md`: järjestelmä-, tietovirta-, julkaisu-, ER-, bucket- ja yhteysmalli; manuaalinen Mermaid-tarkistusohje. |
+| #24 QGIS: WMS-tasojen lataus ja tyylitestit | Yhdistetty PR #77 | WMS-lataus, peittävyys, tuplien esto, QML-rakennetestit ja esimerkkiohje. |
 | #25 Release-valmistelu v0.4.0 | Issue avoinna, v0.4.0 | Viimeisenä, kun muut on yhdistetty. |
 | #59–#63 Auditoinnin löydökset | Yhdistetty PR:issä #71–#75 | – |
 | #66 / feat/lahteet-lataa-tiedosto | Yhdistetty PR #68 | – |
@@ -55,6 +55,11 @@
 - 21.12.2026 #24: ruff ja koko testiajo tarkistettu; vain tunnettu paikallisen `paikka`-version ristiriita jäi.
 - 21.12.2026 #24:n rajatut tehtävät merkitty valmiiksi issuen kuvaukseen.
 - 21.12.2026 PR #77 avattu: WMS-tasot, duplikaattien esto ja QML-rakennetestit (#24).
+- 21.12.2026 PR #77 yhdistetty: QGISin WMS-tuki ja tyylitestit (#24).
+- 21.12.2026 #16: arkkitehtuuridokumentin malli työn alla.
+- 21.12.2026 #16: geneerisen arkkitehtuurirungon luonnos lisätty.
+- 21.12.2026 #16:n tehtävät merkitty valmiiksi issuen kuvaukseen.
+- 21.12.2026 PR #78 avattu: arkkitehtuuridokumentin malli (#16).
 - 21.12.2026 PR #73 yhdistetty: jäädytyksen kopioiden SHA-256-tarkistus (#62).
 - 21.12.2026 PR #75 yhdistetty: releaskuvauksen päivitys on idempotentti ja valmismerkki kirjoitetaan viimeisenä (#61).
 - 21.12.2026 PR #74 yhdistetty: vienti vaiheittain ja ehyen version lukupolku (#60).
