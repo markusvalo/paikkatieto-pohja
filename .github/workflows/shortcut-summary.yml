@@ -1,0 +1,39 @@
+# Listaa reposta shortcut:-kommentit PR-ajon yhteenvetoon (read-only, ei kaada PR:ää).
+# Ei salaisuuksia eikä verkkohakuja repon ulkopuolelle.
+name: Shortcut-yhteenveto
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shortcut-summary-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shortcut-summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Listaa shortcut-kommentit
+        run: |
+          set -euo pipefail
+          matches=$(git grep -n -I -E '(^|[[:space:]#/*-])shortcut:' -- ':!.github/workflows/shortcut-summary.yml' ':!.github/pull_request_template.md' ':!docs/handover.md' || true)
+          {
+            echo "## Shortcut-yhteenveto"
+            echo ""
+            if [ -z "$matches" ]; then
+              echo "Ei avoimia \`shortcut:\`-kommentteja."
+            else
+              count=$(printf '%s\n' "$matches" | wc -l)
+              echo "Löytyi $count \`shortcut:\`-kommenttia:"
+              echo ""
+              echo '```'
+              printf '%s\n' "$matches"
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

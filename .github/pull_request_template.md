@@ -12,3 +12,4 @@ Closes #
 - [ ] Ei henkilötietoja, API-avaimia tai dataa commitissa
 - [ ] README ja vaatimus päivitetty, jos tuote, polku tai ajo muuttui
 - [ ] `docs/handover.md` päivitetty samassa PR:ssä (ehdoton, ks. `CLAUDE.md`, *Handover*)
+- [ ] Pienin toimiva muutos (ei ylimääräisiä abstraktioita; mahdolliset oikotiet merkitty `shortcut:`-kommentilla)

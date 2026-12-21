@@ -6,13 +6,13 @@
 >
 > Pohjasta luodussa projektissa tämä tiedosto korvataan heti projektin omalla tilalla.
 
-**Päivitetty:** 21.12.2026, #67 / perf/tilastot-gi-useat (Gi*-permutaatiot usealle naapurustolle) · **main:** `dfe16f8` (PR #68, 21.12.2026)
+**Päivitetty:** 21.12.2026, #70 / chore/ponytail-pr-checks (Ponytail-tarkistukset) · **main:** `e8926cc` (PR #69, 21.12.2026)
 
 ## Tila yhdellä silmäyksellä
 
-- **Uusin release:** v0.3.2 (13.12.2026): käyttöalueen nimetty poikkeus myös hakuun (PR #52). Projektit
-  kutsuvat kirjastoa ja uudelleenkäytettäviä työnkulkuja tagilla.
-- **Työn alla:** milestone v0.4.0 – Pilvijulkaisu (8 avointa, 2 suljettu).
+- **Uusin release:** v0.3.3 (21.12.2026): yhteinen tiedostolataus ja Gi*-permutaatiot usealle naapurustolle
+  (PR #68, #69). Projektit kutsuvat kirjastoa ja uudelleenkäytettäviä työnkulkuja tagilla.
+- **Työn alla:** milestone v0.4.0 – Pilvijulkaisu (9 avointa, 2 suljettua).
 - Julkaistut milestonet v0.3.0, v0.3.1 ja v0.3.2 suljettu 16.12.2026 (0 avointa tehtävää).
 
 ## Keskeneräinen työ
@@ -24,7 +24,8 @@
 | #25 Release-valmistelu v0.4.0 | Issue avoinna, v0.4.0 | Viimeisenä, kun muut on yhdistetty. |
 | #59–#63 Auditoinnin löydökset | Issueet avoinna, v0.4.0 | Ks. issueet ja korjausehdotukset. |
 | #66 / feat/lahteet-lataa-tiedosto | Yhdistetty PR #68 | – |
-| #67 / perf/tilastot-gi-useat | PR avoinna | `gi_tahti_useat` arpoo permutaatioindeksit kerran solua kohti usealle naapurustolle. |
+| #67 / perf/tilastot-gi-useat | Yhdistetty PR #69 | – |
+| #70 / chore/ponytail-pr-checks | PR #58 avoinna | PR-pohjan Ponytail-tarkistus ja Shortcut-yhteenveto-työnkulku. |
 
 ## Odottaa ylläpitäjää
 
@@ -34,24 +35,22 @@
 
 - Kirjasto `src/paikka` (ADR 0004) ja uudelleenkäytettävät työnkulut `vienti.yml`, `tarkistus.yml` ja
   `jaadytys.yml` (ADR 0005). Esimerkkikutsut ovat `*-esimerkki.yml`-tiedostoissa.
-- CI: testit ja linttaus (`ci.yml`) sekä *Handover* (`handover.yml`). Dependabot päivittää Actions-versiot
-  kuukausittain.
+- CI: testit ja linttaus (`ci.yml`), *Handover* (`handover.yml`) sekä *Shortcut-yhteenveto*
+  (`shortcut-summary.yml`). Dependabot päivittää Actions-versiot kuukausittain.
 - Claude Code -sessioissa SessionStart-hookit asentavat rtk:n ja tuovat tämän tiedoston kontekstiin.
 
 ## Viimeisimmät muutokset (uusin ensin, enintään 10)
 
-- 21.12.2026 #67: `gi_tahti_useat` laskee Gi*:n usealle naapurustolle samassa kierroksessa (PR avoinna).
+- 21.12.2026 #70: Ponytail-tarkistus PR-pohjaan ja Shortcut-yhteenveto-työnkulku (PR #58 avoinna).
+- 21.12.2026 release v0.3.3 julkaistu (#66, #67).
+- 21.12.2026 PR #69 yhdistetty: `gi_tahti_useat` usealle naapurustolle (#67).
 - 21.12.2026 PR #68 yhdistetty: yhteinen tiedostolatauksen apuri `paikka.lahteet`-kirjastoon (#66).
 - 21.12.2026 PR #65 yhdistetty: auditoinnin löydökset ja handover (#64).
 - 21.12.2026: koko repon auditointi; löydökset issueina #59–#63 ja handover #64.
 - 16.12.2026 PR #56 yhdistetty: #55 ja #57 (#57 testi korjattu, handover-käytäntö).
-- 16.12.2026 PR #56: *Handover*-tarkistus kaatuu myös, jos `docs/handover.md` poistetaan tai tyhjennetään; hookin otsakkeesta väärä issue-viite pois (katselmointi).
+- 16.12.2026 PR #56: *Handover*-tarkistus kaatuu myös, jos `docs/handover.md` poistetaan tai tyhjennetään; hookin otsakkeesta väärä issue-viite pois.
 - 13.12.2026 PR #54: release-valmistelu v0.3.2.
 - 13.12.2026 PR #52: käyttöalueen poikkeus myös hakuun.
-- 11.12.2026 PR #49, #50: release-valmistelu v0.3.1, README-malli ja pikaopas ajan tasalle.
-- 11.12.2026 PR #47: uudelleenyritys tilapäisiin R2-virheisiin.
-- 10.12.2026 PR #44, #45: pilvijulkaisu, uudelleenkäytettävät työnkulut ja release-valmistelu v0.3.0.
-- 10.12.2026 PR #43: käyttöalueen nimetty poikkeus, `vain_2d`, gtfs- ja osm_pbf-lähteet.
 
 ## Tiedossa olevat riskit ja huomiot
 
