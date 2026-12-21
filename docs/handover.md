@@ -20,7 +20,7 @@
 | Asia | Tila | Seuraava askel |
 |---|---|---|
 | #16 Arkkitehtuuridokumentin malli (Mermaid) | Issue avoinna, v0.4.0 | Ei aloitettu. |
-| #24 QGIS: WMS-tasojen lataus ja tyylitestit | Valmis PR:ään, issuen rajaus päivitetty | WMS, QML-rakennetestit, esimerkki ja ohje valmiit. Ruff sekä kohdistetut testit läpäisevät; koko pytestissä ainoa virhe on vanha asennetun `paikka`-version ero (0.1.0 vs. 0.3.2). Pilvitasot-plugin rajattu pois, kunnes Espoo #45 siirtää sen julkiseen repositorioon. |
+| #24 QGIS: WMS-tasojen lataus ja tyylitestit | PR #77 avoinna, CI tarkistetaan | WMS, QML-rakennetestit, esimerkki ja ohje valmiit. Ruff sekä kohdistetut testit läpäisevät; koko pytestissä ainoa virhe on vanha asennetun `paikka`-version ero (0.1.0 vs. 0.3.2). Pilvitasot-plugin rajattu pois, kunnes Espoo #45 siirtää sen julkiseen repositorioon. |
 | #25 Release-valmistelu v0.4.0 | Issue avoinna, v0.4.0 | Viimeisenä, kun muut on yhdistetty. |
 | #59–#63 Auditoinnin löydökset | Yhdistetty PR:issä #71–#75 | – |
 | #66 / feat/lahteet-lataa-tiedosto | Yhdistetty PR #68 | – |
@@ -54,6 +54,7 @@
 - 21.12.2026 #24: QGISin latauspolun peittävyys ja duplikaatin ohitus testattu stubeilla.
 - 21.12.2026 #24: ruff ja koko testiajo tarkistettu; vain tunnettu paikallisen `paikka`-version ristiriita jäi.
 - 21.12.2026 #24:n rajatut tehtävät merkitty valmiiksi issuen kuvaukseen.
+- 21.12.2026 PR #77 avattu: WMS-tasot, duplikaattien esto ja QML-rakennetestit (#24).
 - 21.12.2026 PR #73 yhdistetty: jäädytyksen kopioiden SHA-256-tarkistus (#62).
 - 21.12.2026 PR #75 yhdistetty: releaskuvauksen päivitys on idempotentti ja valmismerkki kirjoitetaan viimeisenä (#61).
 - 21.12.2026 PR #74 yhdistetty: vienti vaiheittain ja ehyen version lukupolku (#60).
