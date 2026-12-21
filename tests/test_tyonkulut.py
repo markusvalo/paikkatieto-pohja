@@ -63,6 +63,15 @@ def test_jaadytys_tarkistaa_kopioiden_tiivisteet() -> None:
     assert 's3 sync "s3://${R2_BUCKET}/${kohde}" tarkistus/' in koodi
 
 
+def test_jaadytys_julkaisujson_on_valmismerkki_ja_releaseteksti_idempotentti() -> None:
+    koodi = _koodi("jaadytys.yml")
+    release = koodi.index("gh api -X PATCH")
+    valmismerkki = koodi.index("s3 cp tulos/julkaisu.json")
+    assert release < valmismerkki
+    assert "paikka-jaadytys:alku" in koodi and "paikka-jaadytys:loppu" in koodi
+    assert "if (alku in vanha) != (loppu in vanha)" in koodi
+
+
 def test_vienti_paivittaa_uusin_ennen_versioluetteloita_ja_katalogia() -> None:
     koodi = _koodi("vienti.yml")
     assert koodi.count("for tuote in dist/*/; do") == 2
