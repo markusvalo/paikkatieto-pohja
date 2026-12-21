@@ -50,6 +50,9 @@ Toteutus on moduulissa `paikka.tilastot` (numpy, ei lisäriippuvuuksia), ja test
     jää FDR:n tiukimman rajan alle (`riittavat_permutaatiot`). Muuten mikään yksikkö ei voi olla
     merkitsevä, vaikka keskittymä olisi selvä.
   - Satunnaisluvut tulevat siemenestä, joka annetaan parametrina, joten tulokset ovat toistettavia.
+  - Usean naapuruuden vertailu (esim. kuningas ja torni) lasketaan `gi_tahti_useat`-funktiolla
+    samalla solukierroksella; permutaatioindeksit arvotaan solua kohti kerran ja samaa matriisia
+    käytetään kaikille naapurustoille.
 - **Globaali Moranin I** (`morans_i`, Moran 1950) kertoo, onko muutos ylipäätään alueellisesti
   autokorreloitunutta. Raportoi se paikallisten keskittymien rinnalla.
 - **Herkkyystarkastelu:** laske keskittymät myös toisella naapuruudella (esim. torni). Jos tulokset

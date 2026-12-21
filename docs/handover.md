@@ -6,7 +6,7 @@
 >
 > Pohjasta luodussa projektissa tämä tiedosto korvataan heti projektin omalla tilalla.
 
-**Päivitetty:** 21.12.2026, #66 / feat/lahteet-lataa-tiedosto (yhteinen tiedostolataus) · **main:** `7decbdf` (PR #65, 21.12.2026)
+**Päivitetty:** 21.12.2026, #67 / perf/tilastot-gi-useat (Gi*-permutaatiot usealle naapurustolle) · **main:** `dfe16f8` (PR #68, 21.12.2026)
 
 ## Tila yhdellä silmäyksellä
 
@@ -23,7 +23,8 @@
 | #24 QGIS: tasojen lataus WMS-tuella, tyylitestit ja Pilvitasot-plugin | Issue avoinna, v0.4.0 | Ei aloitettu. |
 | #25 Release-valmistelu v0.4.0 | Issue avoinna, v0.4.0 | Viimeisenä, kun muut on yhdistetty. |
 | #59–#63 Auditoinnin löydökset | Issueet avoinna, v0.4.0 | Ks. issueet ja korjausehdotukset. |
-| #66 / feat/lahteet-lataa-tiedosto | PR avoinna | Yhteinen tiedostolatauksen apuri `paikka.lahteet`-kirjastoon; testi mukana. |
+| #66 / feat/lahteet-lataa-tiedosto | Yhdistetty PR #68 | – |
+| #67 / perf/tilastot-gi-useat | PR avoinna | `gi_tahti_useat` arpoo permutaatioindeksit kerran solua kohti usealle naapurustolle. |
 
 ## Odottaa ylläpitäjää
 
@@ -39,8 +40,9 @@
 
 ## Viimeisimmät muutokset (uusin ensin, enintään 10)
 
+- 21.12.2026 #67: `gi_tahti_useat` laskee Gi*:n usealle naapurustolle samassa kierroksessa (PR avoinna).
+- 21.12.2026 PR #68 yhdistetty: yhteinen tiedostolatauksen apuri `paikka.lahteet`-kirjastoon (#66).
 - 21.12.2026 PR #65 yhdistetty: auditoinnin löydökset ja handover (#64).
-- 21.12.2026 #66: yhteinen tiedostolatauksen apuri `paikka.lahteet`-kirjastoon (PR avoinna).
 - 21.12.2026: koko repon auditointi; löydökset issueina #59–#63 ja handover #64.
 - 16.12.2026 PR #56 yhdistetty: #55 ja #57 (#57 testi korjattu, handover-käytäntö).
 - 16.12.2026 PR #56: *Handover*-tarkistus kaatuu myös, jos `docs/handover.md` poistetaan tai tyhjennetään; hookin otsakkeesta väärä issue-viite pois (katselmointi).
