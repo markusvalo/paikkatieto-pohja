@@ -19,7 +19,7 @@
 
 | Asia | Tila | Seuraava askel |
 |---|---|---|
-| #16 Arkkitehtuuridokumentin malli (Mermaid) | Valmis PR:ään, issuen rajaus päivitetty | `docs/arkkitehtuuri.md`: järjestelmä-, tietovirta-, julkaisu-, ER-, bucket- ja yhteysmalli; manuaalinen Mermaid-tarkistusohje. |
+| #16 Arkkitehtuuridokumentin malli (Mermaid) | PR #78 avoinna | `docs/arkkitehtuuri.md`: järjestelmä-, tietovirta-, julkaisu-, ER-, bucket- ja yhteysmalli; manuaalinen Mermaid-tarkistusohje. |
 | #24 QGIS: WMS-tasojen lataus ja tyylitestit | Yhdistetty PR #77 | WMS-lataus, peittävyys, tuplien esto, QML-rakennetestit ja esimerkkiohje. |
 | #25 Release-valmistelu v0.4.0 | Issue avoinna, v0.4.0 | Viimeisenä, kun muut on yhdistetty. |
 | #59–#63 Auditoinnin löydökset | Yhdistetty PR:issä #71–#75 | – |
@@ -59,6 +59,7 @@
 - 21.12.2026 #16: arkkitehtuuridokumentin malli työn alla.
 - 21.12.2026 #16: geneerisen arkkitehtuurirungon luonnos lisätty.
 - 21.12.2026 #16:n tehtävät merkitty valmiiksi issuen kuvaukseen.
+- 21.12.2026 PR #78 avattu: arkkitehtuuridokumentin malli (#16).
 - 21.12.2026 PR #73 yhdistetty: jäädytyksen kopioiden SHA-256-tarkistus (#62).
 - 21.12.2026 PR #75 yhdistetty: releaskuvauksen päivitys on idempotentti ja valmismerkki kirjoitetaan viimeisenä (#61).
 - 21.12.2026 PR #74 yhdistetty: vienti vaiheittain ja ehyen version lukupolku (#60).
