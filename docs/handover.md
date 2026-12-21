@@ -6,13 +6,13 @@
 >
 > Pohjasta luodussa projektissa tämä tiedosto korvataan heti projektin omalla tilalla.
 
-**Päivitetty:** 21.12.2026, #70 / chore/ponytail-pr-checks (Ponytail-tarkistukset) · **main:** `e8926cc` (PR #69, 21.12.2026)
+**Päivitetty:** 21.12.2026, #63 / fix/tarkistus-pakollinen-tyhja (pakolliset sarakkeet) · **main:** `66202aa` (PR #58, 21.12.2026)
 
 ## Tila yhdellä silmäyksellä
 
 - **Uusin release:** v0.3.3 (21.12.2026): yhteinen tiedostolataus ja Gi*-permutaatiot usealle naapurustolle
   (PR #68, #69). Projektit kutsuvat kirjastoa ja uudelleenkäytettäviä työnkulkuja tagilla.
-- **Työn alla:** milestone v0.4.0 – Pilvijulkaisu (9 avointa, 2 suljettua).
+- **Työn alla:** milestone v0.4.0 – Pilvijulkaisu (8 avointa, 3 suljettua).
 - Julkaistut milestonet v0.3.0, v0.3.1 ja v0.3.2 suljettu 16.12.2026 (0 avointa tehtävää).
 
 ## Keskeneräinen työ
@@ -25,7 +25,8 @@
 | #59–#63 Auditoinnin löydökset | Issueet avoinna, v0.4.0 | Ks. issueet ja korjausehdotukset. |
 | #66 / feat/lahteet-lataa-tiedosto | Yhdistetty PR #68 | – |
 | #67 / perf/tilastot-gi-useat | Yhdistetty PR #69 | – |
-| #70 / chore/ponytail-pr-checks | PR #58 avoinna | PR-pohjan Ponytail-tarkistus ja Shortcut-yhteenveto-työnkulku. |
+| #70 / chore/ponytail-pr-checks | Yhdistetty PR #58 | – |
+| #63 / fix/tarkistus-pakollinen-tyhja | PR avoinna | Pakollinen sarake hylkää tyhjän merkkijonon ja pelkät välilyönnit. |
 
 ## Odottaa ylläpitäjää
 
@@ -41,7 +42,8 @@
 
 ## Viimeisimmät muutokset (uusin ensin, enintään 10)
 
-- 21.12.2026 #70: Ponytail-tarkistus PR-pohjaan ja Shortcut-yhteenveto-työnkulku (PR #58 avoinna).
+- 21.12.2026 PR #58 yhdistetty: Ponytail-tarkistukset ja Shortcut-yhteenveto (#70).
+- 21.12.2026 #63: pakollinen sarake hylkää tyhjän merkkijonon (PR avoinna).
 - 21.12.2026 release v0.3.3 julkaistu (#66, #67).
 - 21.12.2026 PR #69 yhdistetty: `gi_tahti_useat` usealle naapurustolle (#67).
 - 21.12.2026 PR #68 yhdistetty: yhteinen tiedostolatauksen apuri `paikka.lahteet`-kirjastoon (#66).
