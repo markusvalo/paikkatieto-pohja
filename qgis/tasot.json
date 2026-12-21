@@ -11,6 +11,13 @@
       "nimi": "Paikallinen esimerkki (GeoPackage)",
       "url": "../data/products/esim_rakennukset.gpkg",
       "tyyppi": "vektori"
+    },
+    {
+      "nimi": "WMS-esimerkki (vaihda palvelun osoite ja taso)",
+      "url": "https://example.org/ows",
+      "layers": "esimerkkitaso",
+      "tyyppi": "wms",
+      "peittavyys": 0.7
     }
   ]
 }
