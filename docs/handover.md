@@ -6,7 +6,7 @@
 >
 > Pohjasta luodussa projektissa tämä tiedosto korvataan heti projektin omalla tilalla.
 
-**Päivitetty:** 21.12.2026, #63 / fix/tarkistus-pakollinen-tyhja (pakolliset sarakkeet) · **main:** `66202aa` (PR #58, 21.12.2026)
+**Päivitetty:** 21.12.2026, #59 / fix/lahteet-raaka-tiiviste (raakatiivisteen attribuutit) · **main:** `fcf6714` (PR #71, 21.12.2026)
 
 ## Tila yhdellä silmäyksellä
 
@@ -26,7 +26,8 @@
 | #66 / feat/lahteet-lataa-tiedosto | Yhdistetty PR #68 | – |
 | #67 / perf/tilastot-gi-useat | Yhdistetty PR #69 | – |
 | #70 / chore/ponytail-pr-checks | Yhdistetty PR #58 | – |
-| #63 / fix/tarkistus-pakollinen-tyhja | PR avoinna | Pakollinen sarake hylkää tyhjän merkkijonon ja pelkät välilyönnit. |
+| #63 / fix/tarkistus-pakollinen-tyhja | Yhdistetty PR #71 | – |
+| #59 / fix/lahteet-raaka-tiiviste | PR avoinna | Raakatiiviste lasketaan Parquet-tiedostosta, joten attribuuttimuutokset havaitaan. |
 
 ## Odottaa ylläpitäjää
 
@@ -42,8 +43,9 @@
 
 ## Viimeisimmät muutokset (uusin ensin, enintään 10)
 
+- 21.12.2026 PR #71 yhdistetty: pakollinen sarake hylkää tyhjän merkkijonon (#63).
+- 21.12.2026 #59: raakatiiviste lasketaan Parquet-tiedostosta (PR avoinna).
 - 21.12.2026 PR #58 yhdistetty: Ponytail-tarkistukset ja Shortcut-yhteenveto (#70).
-- 21.12.2026 #63: pakollinen sarake hylkää tyhjän merkkijonon (PR avoinna).
 - 21.12.2026 release v0.3.3 julkaistu (#66, #67).
 - 21.12.2026 PR #69 yhdistetty: `gi_tahti_useat` usealle naapurustolle (#67).
 - 21.12.2026 PR #68 yhdistetty: yhteinen tiedostolatauksen apuri `paikka.lahteet`-kirjastoon (#66).
@@ -56,6 +58,6 @@
 
 ## Tiedossa olevat riskit ja huomiot
 
-- Auditoinnin korkean prioriteetin avoimet riskit: #59 (raakatiivisteen attribuuttisokeus); keskitaso #60–#63 (R2-julkaisun eheys ja jäädytyksen tarkistus).
+- Auditoinnin avoimet riskit: #59 (PR avoinna), #60–#62 (R2-julkaisun eheys ja jäädytyksen tarkistus).
 - Pohja on julkinen repo: handoveriin ei kirjoiteta yksityisten projektien tietoja.
 - Kirjaston tai uudelleenkäytettävän työnkulun rikkova muutos vaatii projekteilta tagin vaihdon (label `rikkova`).
