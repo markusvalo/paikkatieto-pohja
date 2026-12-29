@@ -30,7 +30,7 @@ def _wms_lahde(taso: dict, epsg: int) -> str:
     """Muodosta QGISin WMS-providerille lähdeosoite asetuksista."""
     parametrit = {
         "url": taso["url"],
-        "layers": taso["layers"],
+        "layers": taso["wms_taso"],
         "styles": taso.get("styles", ""),
         "format": taso.get("format", "image/png"),
         "crs": taso.get("crs", f"EPSG:{epsg}"),

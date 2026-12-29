@@ -33,9 +33,22 @@ Nämä toimivat työkoneen QGIS 3.44:ssä ilman lisäasennuksia.
   | `AWS_S3_ENDPOINT` | `<Account ID>.r2.cloudflarestorage.com` (ilman `https://`) |
   | `AWS_REGION` | `auto` |
   | `AWS_VIRTUAL_HOSTING` | `FALSE` |
-- WMS-asetus käyttää lähteen `url`-osoitetta ja pakollista `layers`-nimeä. `styles`, `format` ja `crs`
-  ovat valinnaisia (`image/png` ja projektin EPSG oletuksena); `peittavyys` on välillä 0–1. WMS näytetään
-  suoraan lähteestä eikä sitä tallenneta buckettiin. `example.org`-osoite `tasot.json`-esimerkissä on korvattava.
+- WMS-taso lisätään `tasot.json`-tiedostoon näin. Samat kentät luetaan myös bucketin katalogiin, joten `lahde` on
+  `config/lahteet.yaml`-rekisterin tunniste (`tyyppi: wms`), ja ilman sitä *Vienti* kaatuu:
+
+  ```json
+  {
+    "nimi": "<näyttönimi>",
+    "tyyppi": "wms",
+    "lahde": "<lähteen tunniste rekisterissä>",
+    "url": "<palvelun osoite>",
+    "wms_taso": "<palvelun tason nimi>",
+    "peittavyys": 0.7
+  }
+  ```
+
+  `lataa_tasot.py` lukee lisäksi valinnaiset kentät `styles`, `format` (oletus `image/png`) ja `crs` (oletus
+  projektin EPSG). `peittavyys` on välillä 0–1. WMS näytetään suoraan lähteestä, eikä sitä tallenneta bucketiin.
 - Jos ääkköset näkyvät väärin vanhassa Shapefilessa: *Ominaisuudet → Lähde → Datan
   koodaus*. Kokeile ensin UTF-8 ja sitten Windows-1252.
 - Skriptejä ei ole ajettu QGISissa ennen julkaisua. Python-paketin testit eivät kata niitä.
