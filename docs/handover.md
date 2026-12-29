@@ -6,26 +6,25 @@
 >
 > Pohjasta luodussa projektissa tämä tiedosto korvataan heti projektin omalla tilalla.
 
-**Päivitetty:** 29.12.2026, #25 (PR #85, release-valmistelu v0.4.0) · **main:** `d7e38b1` (PR #83, 29.12.2026)
+**Päivitetty:** 29.12.2026, #25 (tila PR #85:n jälkeen) · **main:** `1ec1bb3` (PR #85, 29.12.2026)
 
 ## Tila yhdellä silmäyksellä
 
 - **Uusin release:** v0.3.3 (21.12.2026): yhteinen tiedostolataus ja Gi*-permutaatiot usealle naapurustolle
   (PR #68, #69). Projektit kutsuvat kirjastoa ja uudelleenkäytettäviä työnkulkuja tagilla.
-- **Työn alla:** milestone v0.4.0 – Pilvijulkaisu (avoinna #25 ja #84, molemmat PR:ssä #85).
+- **Työn alla:** milestone v0.4.0 – Pilvijulkaisu (0 avointa tehtävää, odottaa tagia ja releasea).
 - Julkaistut milestonet v0.3.0, v0.3.1 ja v0.3.2 suljettu 16.12.2026 (0 avointa tehtävää).
 
 ## Keskeneräinen työ
 
 | Asia | Tila | Seuraava askel |
 |---|---|---|
-| #25 Release-valmistelu v0.4.0 | PR #85 | Versio 0.4.0, tagiviittaukset ja README tarkistettu; raportti PR:ssä. |
-| #84 WMS-esimerkkitaso kaataa Viennin | Korjattu PR:ssä #85 | `tasot.json`:n WMS-tasoilla yksi muoto (`lahde`, `url`, `wms_taso`). |
+| #25 Release-valmistelu v0.4.0 | Yhdistetty PR #85 | Versio 0.4.0, tagiviittaukset ja README tarkistettu; raportti PR:ssä. |
+| #84 WMS-esimerkkitaso kaataa Viennin | Yhdistetty PR #85 | `tasot.json`:n WMS-tasoilla yksi muoto (`lahde`, `url`, `wms_taso`). |
 
 ## Odottaa ylläpitäjää
 
-- PR #85:n tarkistus ja yhdistäminen.
-- Sen jälkeen tagi ja GitHub Release v0.4.0 mainista.
+- Tagi ja GitHub Release v0.4.0 mainista, ja sen jälkeen milestonen v0.4.0 sulkeminen.
 
 ## Ympäristö
 
@@ -37,7 +36,7 @@
 
 ## Viimeisimmät muutokset (uusin ensin, enintään 10)
 
-- 29.12.2026 PR #85 avattu: release-valmistelu v0.4.0 (#25) ja WMS-tasojen yhtenäinen muoto (#84).
+- 29.12.2026 PR #85 yhdistetty: release-valmistelu v0.4.0 (#25) ja WMS-tasojen yhtenäinen muoto (#84).
 - 29.12.2026 PR #82 yhdistetty (#81): ISO-8859-15:nä luettu UTF-8 (`Ã€` = ä) tunnistetaan ja korjataan oikein; QGIS-skriptissä sama lista.
 - 21.12.2026 PR #78 yhdistetty: arkkitehtuuridokumentin malli (#16).
 - 21.12.2026 PR #77 yhdistetty: QGISin WMS-tuki ja tyylitestit (#24).
