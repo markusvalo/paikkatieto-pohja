@@ -6,7 +6,7 @@
 >
 > Pohjasta luodussa projektissa tämä tiedosto korvataan heti projektin omalla tilalla.
 
-**Päivitetty:** 29.12.2026, #81 / fix/merkisto-latin9 (merkistötarkistus) · **main:** `6140d01` (PR #80, 21.12.2026)
+**Päivitetty:** 29.12.2026, #81 / PR #82 (merkistötarkistus) · **main:** `6140d01` (PR #80, 21.12.2026)
 
 ## Tila yhdellä silmäyksellä
 
@@ -19,7 +19,7 @@
 
 | Asia | Tila | Seuraava askel |
 |---|---|---|
-| #81 Merkistötarkistus ja ISO-8859-15 | Korjaus haarassa `fix/merkisto-latin9`, PR avataan | Ylläpitäjä yhdistää. Tarkistus tiukkenee: projektin ajo voi pysähtyä tekstiin, joka ennen meni läpi. |
+| #81 Merkistötarkistus ja ISO-8859-15 | Korjaus haarassa `fix/merkisto-latin9`, PR #82 avoinna | Ylläpitäjä yhdistää. Tarkistus tiukkenee: projektin ajo voi pysähtyä tekstiin, joka ennen meni läpi. |
 | #16 Arkkitehtuuridokumentin malli (Mermaid) | Yhdistetty PR #78 | `docs/arkkitehtuuri.md`: järjestelmä-, tietovirta-, julkaisu-, ER-, bucket- ja yhteysmalli; manuaalinen Mermaid-tarkistusohje. |
 | #24 QGIS: WMS-tasojen lataus ja tyylitestit | Yhdistetty PR #77 | WMS-lataus, peittävyys, tuplien esto, QML-rakennetestit ja esimerkkiohje. |
 | #25 Release-valmistelu v0.4.0 | Issue avoinna, v0.4.0 | #81:n jälkeen viimeinen tehtävä ennen ylläpitäjän tagia ja GitHub Releasea. |
@@ -35,7 +35,7 @@
 
 ## Odottaa ylläpitäjää
 
-- #81:n PR:n yhdistäminen.
+- PR #82:n (#81) yhdistäminen.
 
 ## Ympäristö
 
@@ -47,7 +47,7 @@
 
 ## Viimeisimmät muutokset (uusin ensin, enintään 10)
 
-- 29.12.2026 #81: ISO-8859-15:nä luettu UTF-8 (`Ã€` = ä) tunnistetaan ja korjataan oikein; QGIS-skriptissä sama lista.
+- 29.12.2026 #81 / PR #82: ISO-8859-15:nä luettu UTF-8 (`Ã€` = ä) tunnistetaan ja korjataan oikein; QGIS-skriptissä sama lista.
 - 21.12.2026 PR #78 yhdistetty: arkkitehtuuridokumentin malli (#16).
 - 21.12.2026 PR #77 yhdistetty: QGISin WMS-tuki ja tyylitestit (#24).
 - 21.12.2026 PR #76 yhdistetty: handover vastaavaan tilanteeseen (#61).
