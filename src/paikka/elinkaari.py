@@ -1,6 +1,6 @@
 """Tarkista bucketin (esim. Cloudflare R2) elinkaarisäännöt julkaisurakennetta vasten.
 
-Odotus (ks. ``paikka.julkaisu`` ja ADR 0006):
+Odotus (ks. ``paikka.julkaisu`` ja ADR 0005):
     * Käytössä on sääntö, joka poistaa etuliitteen ``arkisto/`` objektit
       projektin säilytysajan (``sailytys_paivaa`` julkaisun asetuksissa) jälkeen.
     * Mikään poistava sääntö ei osu tuotteiden kansioihin ``<tuote>/uusin/`` tai

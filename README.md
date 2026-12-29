@@ -26,7 +26,8 @@ QGIS lukee GeoPackagen ja GeoParquetin suoraan bucketista. PMTiles-tiilet (tippe
 1. **Luo repo pohjasta:** *Use this template → Create a new repository* (yksityinen tai julkinen). Älä lataa
    ZIPiä ja pura sitä: template säilyttää rakenteen ja työnkulut, ja repo on heti GitHubissa.
    Ota kirjasto käyttöön tagilla, ks. [Kirjasto projekteissa](#kirjasto-projekteissa), ja aloita projektin README
-   mallista [`docs/README-malli.md`](docs/README-malli.md).
+   mallista [`docs/README-malli.md`](docs/README-malli.md). Korvaa ensimmäisenä `docs/handover.md` projektin omalla
+   tilannekuvalla (CLAUDE.md, *Handover*) ja täydennä [`docs/arkkitehtuuri.md`](docs/arkkitehtuuri.md).
 2. **Avaa Codespace:** *Code → Codespaces → Create codespace on main*. Ympäristö
    (GDAL, GeoPandas, DuckDB ja valinnaisiin tiiliin tippecanoe) asentuu automaattisesti, ja ensimmäinen kerta kestää muutaman minuutin.
 3. **Varmista ympäristö:** `pixi run test`. Kaikkien testien pitää mennä läpi.
@@ -53,7 +54,7 @@ config/julkaisu.yaml      Pilvijulkaisun asetukset: etuliite, säilytysaika, tuo
 src/paikka/               Python-paketti
   crs.py                  Profiilit (3879, 3067, 3035, 4326), muunnokset, akselitarkistus
   kiinteisto.py           Kiinteistötunnus (14 numeroa, esitysmuoto) ja kiinteistölaji
-  merkisto.py             UTF-8/cp1252-tunnistus, mojibake, NFC, suomalainen lajittelu, CSV
+  merkisto.py             UTF-8/cp1252-tunnistus, mojibake (myös ISO-8859-15), NFC, suomalainen lajittelu, CSV
   tarkistus.py            Laatutarkistukset ennen analyysia ja vientiä
   tilastot.py             Trendit ja spatiaaliset keskittymät (docs/menetelmat/)
   lahteet.py              OGC API Features, WFS (2.0 sivutuksella, 1.0 / GML2) ja tiedostohaut
@@ -61,7 +62,7 @@ src/paikka/               Python-paketti
   vienti.py               GeoParquet, GeoPackage, GeoJSON, Shapefile, Power BI
   julkaisu.py             Versioitu julkaisu bucketiin: versiot, arkisto, katalogi, tyylit (ADR 0005)
   jaadytys.py             Releasen jäädytys julkaisut/vX.Y.Z/, viittaus muuttumattomiin
-  kopiot.py               Jäädytyksen kopioiden vertailu (koot)
+  kopiot.py               Jäädytyksen kopioiden vertailu (koot ja SHA-256)
   elinkaari.py            Bucketin elinkaarisääntöjen tarkistus asetuksia vasten
   r2.py                   R2-kutsujen uudelleenyritys tilapäisissä virheissä (työnkulut)
   rakenne.py              Bucketin rakenteen vakiot ja asetusten luku
@@ -71,6 +72,8 @@ qgis/                     Tasojen lataus URL:sta, Processing-tarkistus, tyylit
 web/index.html            MapLibre + PMTiles -katselin (valinnainen verkkojakelu)
 docs/adr/                 Arkkitehtuuripäätökset (CRS, merkistöt, tiedostomuodot, kirjaston jakelu, pilvijulkaisu,
                           tuoterakenne, release-käytäntö; mallit: avoin data, tietokanta; pohja _pohja.md)
+docs/arkkitehtuuri.md     Arkkitehtuurin täydennettävä malli (Mermaid)
+docs/handover.md          Tilannekuva agentille: luetaan ensin, päivitetään jokaisessa muutoksessa
 docs/vaatimukset/         Vaatimusmäärittelyt (pohja: _pohja.md)
 docs/menetelmat/          Menetelmäkuvaukset lähdeviitteineen
 docs/release-tarkistuslista.md   Tarkistukset ennen jokaista releasea
@@ -115,7 +118,8 @@ järjestyksessä pohjoinen–itä. Tarkemmin: [ADR 0001](docs/adr/0001-koordinaa
 ## Merkistöt lyhyesti
 
 UTF-8 ja NFC kaikkialla. CSV Power BI:hin ja Exceliin kirjoitetaan BOM:lla, jolloin ääkköset
-toimivat. Vanhat cp1252-tiedostot tunnistetaan, ja mojibake (`Ã¤`) on tarkistuksessa virhe.
+toimivat. Vanhat cp1252-tiedostot tunnistetaan, ja mojibake (`Ã¤`, ISO-8859-15:nä luettuna `Ã€`)
+on tarkistuksessa virhe.
 Tarkemmin: [ADR 0002](docs/adr/0002-merkistot.md).
 
 ## Power BI
@@ -149,9 +153,9 @@ eikä kopioi niitä ([ADR 0004](docs/adr/0004-kirjaston-jakelu.md)):
 jobs:
   vienti:
     if: ${{ vars.R2_BUCKET != '' && github.event.workflow_run.conclusion == 'success' }}
-    uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.3.2
+    uses: markusvalo/paikkatieto-pohja/.github/workflows/vienti.yml@v0.4.0
     with:
-      pohja: v0.3.2 # sama tagi: kirjasto asennetaan samasta versiosta
+      pohja: v0.4.0 # sama tagi: kirjasto asennetaan samasta versiosta
       bucket: ${{ vars.R2_BUCKET }}
       ajo: ${{ github.event.workflow_run.id }}
     secrets:
@@ -185,7 +189,9 @@ poistavia sääntöjä ei tarvita.
 | ajo kaatuu kolmen uuden yrityksen jälkeen | pitkäkestoinen yhteys- tai palveluvika | aja uudelleen myöhemmin, sama ajo on toistettava |
 | *Tarkista bucket* kaatuu | säilytysaika poikkeaa asetuksista tai sääntö osuisi suojattuihin avaimiin | korjaa bucketin elinkaarisääntö käsin tai `config/julkaisu.yaml` |
 | *Jäädytä release*: `on jo jäädytetty` | `julkaisu.json` on olemassa | tarkoituksellinen: jäädytettyä ei muuteta, tee uusi versio |
+| *Jäädytä release*: `Kohteen sisältö ei vastaa versiokuvausta` | jäädytetyn kopion SHA-256 poikkeaa versioluettelosta (v0.4.0) | selvitä poikkeava tiedosto lokista ennen uutta ajoa: kopiota ei korvata automaattisesti |
 | *Jäädytä release* keskeytyi | yhteysvika kesken kopioinnin | aja uudelleen samalla versiolla: puuttuvat täydennetään, mitään ei korvata |
+| putki: `[VIRHE] teksti_mojibake` tai `[VIRHE] sarake_tyhja` aineistolla, joka ennen meni läpi | tarkistus tiukkeni v0.4.0:ssa: ISO-8859-15:nä luettu teksti tunnistetaan, ja tyhjä merkkijono pakollisessa sarakkeessa on puuttuva arvo | tarkista arvot lähteestä ja korjaa tietoisesti (`merkisto.korjaa_mojibake()` tai `tyhjenna_mojibake()`) |
 | putki: `… ei ole EPSG:NNNN:n käyttöalueella. Onko CRS määritelty oikein?` | CRS tai akselit väärin, tai lähde julkaisee aineiston paikallisessa kaistassa käyttöalueen yli (esim. seudun ruudukko) | tarkista lähteen CRS; jos ylitys on ADR:ssä kirjattu poikkeus, välitä `salli_kayttoalueen_ulkopuolelle=True` hakuun ja tarkistukseen (ADR 0001, v0.3.2) |
 
 ## Mainin suojaus (ruleset)
@@ -213,12 +219,12 @@ käyttää sitä riippuvuutena release-tagilla eikä pidä omaa kopiota:
 1. `pixi.toml`:
    ```toml
    [pypi-dependencies]
-   paikka = { git = "https://github.com/markusvalo/paikkatieto-pohja", tag = "v0.3.2" }
+   paikka = { git = "https://github.com/markusvalo/paikkatieto-pohja", tag = "v0.4.0" }
    ```
 2. Poista projektista `src/paikka/`, kirjaston testit (`tests/test_capabilities.py`, `test_cli.py`,
    `test_crs.py`, `test_kiinteisto.py`, `test_lahteet.py`, `test_mcp.py`, `test_merkisto.py`,
    `test_tarkistus.py`, `test_tilastot.py`, `test_vienti.py`, `test_wfs_gml.py`, `test_julkaisu.py`, `test_jaadytys.py`,
-   `test_kopiot.py`, `test_elinkaari.py`, `test_r2.py`) ja `pyproject.toml`:n
+   `test_kopiot.py`, `test_elinkaari.py`, `test_r2.py`), työnkulkujen testi `test_tyonkulut.py` ja `pyproject.toml`:n
    `[build-system]`-, `[project]`- ja `[tool.hatch…]`-osiot. Projektiin jäävät putket, `config/`, tyylit ja
    dokumentaatio.
 3. Vaihda työnkulkujen kutsut pohjan tagiin (ks. [Ajot](#ajot)).
@@ -264,7 +270,10 @@ python -c "import yaml,json;print(json.dumps(yaml.safe_load(open('.github/labeli
 
 Python-paketti on testattu (pytest ja ruff, CI:ssä myös asennettuna pakettina). Esimerkkiputki
 (`pixi run esimerkki`) ja rekisterin lähteet `hki_rakennukset` ja `espoo_kaupunginosat` on ajettu
-oikeita palveluita vasten 21.11.2026. Julkaisun moduulit ja uudelleenkäytettävät työnkulut (v0.3.0, R2-uudelleenyritys v0.3.1, käyttöalueen poikkeus haussa v0.3.2) on
-yleistetty tuotannossa käytetyistä putkista ja testattu ilman verkkoa, mutta pohjassa itsessään ei ole bucketia,
-joten ketjua ei ole ajettu täältä. QGIS-skriptejä, verkkokatselinta ja muiden lähteiden osoitteita ei ole ajettu, joten tarkista ne ensimmäisellä käyttökerralla
+oikeita palveluita vasten 21.11.2026. Julkaisun moduulit ja uudelleenkäytettävät työnkulut (v0.3.0,
+R2-uudelleenyritys v0.3.1, käyttöalueen poikkeus haussa v0.3.2, tiedostolataus ja Gi*-keskittymät v0.3.3,
+jäädytyksen SHA-256-tarkistus ja viennin kirjoitusjärjestys v0.4.0) on yleistetty tuotannossa käytetyistä
+putkista ja testattu ilman verkkoa, mutta pohjassa itsessään ei ole bucketia, joten ketjua ei ole ajettu täältä.
+QGIS-skriptejä, verkkokatselinta ja muiden lähteiden osoitteita ei ole ajettu, joten tarkista ne ensimmäisellä
+käyttökerralla
 (`pixi run paikka kokoelmat`).

@@ -6,36 +6,26 @@
 >
 > Pohjasta luodussa projektissa tämä tiedosto korvataan heti projektin omalla tilalla.
 
-**Päivitetty:** 29.12.2026, #25 (tila PR #82:n jälkeen) · **main:** `32ee0e4` (PR #82, 29.12.2026)
+**Päivitetty:** 29.12.2026, #25 (PR #85, release-valmistelu v0.4.0) · **main:** `d7e38b1` (PR #83, 29.12.2026)
 
 ## Tila yhdellä silmäyksellä
 
 - **Uusin release:** v0.3.3 (21.12.2026): yhteinen tiedostolataus ja Gi*-permutaatiot usealle naapurustolle
   (PR #68, #69). Projektit kutsuvat kirjastoa ja uudelleenkäytettäviä työnkulkuja tagilla.
-- **Työn alla:** milestone v0.4.0 – Pilvijulkaisu (1 avoin: #25 release-valmistelu).
+- **Työn alla:** milestone v0.4.0 – Pilvijulkaisu (avoinna #25 ja #84, molemmat PR:ssä #85).
 - Julkaistut milestonet v0.3.0, v0.3.1 ja v0.3.2 suljettu 16.12.2026 (0 avointa tehtävää).
 
 ## Keskeneräinen työ
 
 | Asia | Tila | Seuraava askel |
 |---|---|---|
-| #81 Merkistötarkistus ja ISO-8859-15 | Yhdistetty PR #82 | Tarkistus tiukkenee: projektin ajo voi pysähtyä tekstiin, joka ennen meni läpi. |
-| #16 Arkkitehtuuridokumentin malli (Mermaid) | Yhdistetty PR #78 | `docs/arkkitehtuuri.md`: järjestelmä-, tietovirta-, julkaisu-, ER-, bucket- ja yhteysmalli; manuaalinen Mermaid-tarkistusohje. |
-| #24 QGIS: WMS-tasojen lataus ja tyylitestit | Yhdistetty PR #77 | WMS-lataus, peittävyys, tuplien esto, QML-rakennetestit ja esimerkkiohje. |
-| #25 Release-valmistelu v0.4.0 | Issue avoinna, v0.4.0 | Viimeinen tehtävä ennen ylläpitäjän tagia ja GitHub Releasea. |
-| #59–#63 Auditoinnin löydökset | Yhdistetty PR:issä #71–#75 | – |
-| #66 / feat/lahteet-lataa-tiedosto | Yhdistetty PR #68 | – |
-| #67 / perf/tilastot-gi-useat | Yhdistetty PR #69 | – |
-| #70 / chore/ponytail-pr-checks | Yhdistetty PR #58 | – |
-| #63 / fix/tarkistus-pakollinen-tyhja | Yhdistetty PR #71 | – |
-| #59 / fix/lahteet-raaka-tiiviste | Yhdistetty PR #72 | – |
-| #62 / fix/kopiot-sha256 | Yhdistetty PR #73 | – |
-| #60 / fix/vienti-julkaisu-jarjestys | Yhdistetty PR #74 | – |
-| #61 / fix/jaadytys-idempotentti | Yhdistetty PR #75 | – |
+| #25 Release-valmistelu v0.4.0 | PR #85 | Versio 0.4.0, tagiviittaukset ja README tarkistettu; raportti PR:ssä. |
+| #84 WMS-esimerkkitaso kaataa Viennin | Korjattu PR:ssä #85 | `tasot.json`:n WMS-tasoilla yksi muoto (`lahde`, `url`, `wms_taso`). |
 
 ## Odottaa ylläpitäjää
 
-- Ei avoimia ylläpitäjän toimenpiteitä.
+- PR #85:n tarkistus ja yhdistäminen.
+- Sen jälkeen tagi ja GitHub Release v0.4.0 mainista.
 
 ## Ympäristö
 
@@ -47,6 +37,7 @@
 
 ## Viimeisimmät muutokset (uusin ensin, enintään 10)
 
+- 29.12.2026 PR #85 avattu: release-valmistelu v0.4.0 (#25) ja WMS-tasojen yhtenäinen muoto (#84).
 - 29.12.2026 PR #82 yhdistetty (#81): ISO-8859-15:nä luettu UTF-8 (`Ã€` = ä) tunnistetaan ja korjataan oikein; QGIS-skriptissä sama lista.
 - 21.12.2026 PR #78 yhdistetty: arkkitehtuuridokumentin malli (#16).
 - 21.12.2026 PR #77 yhdistetty: QGISin WMS-tuki ja tyylitestit (#24).
@@ -56,10 +47,12 @@
 - 21.12.2026 PR #73 yhdistetty: jäädytyksen kopioiden SHA-256-tarkistus (#62).
 - 21.12.2026 PR #72 yhdistetty: raakatiiviste sisältää attribuutit (#59).
 - 21.12.2026 PR #71 yhdistetty: pakollinen sarake hylkää tyhjän merkkijonon (#63).
-- 21.12.2026 release v0.3.3 julkaistu (#66, #67).
 
 ## Tiedossa olevat riskit ja huomiot
 
-- Milestonen ainoa avoin asia on release-valmistelu #25.
+- v0.4.0 muuttaa käyttäytymistä: tarkistus hylkää tyhjän merkkijonon pakollisessa sarakkeessa (#63) ja
+  ISO-8859-15-mojibaken (#81), ja raakatiiviste kattaa attribuutit (#59), joten ensimmäinen haku tallentaa
+  raakadatan uudelleen.
+- Tagissa v0.3.3 `paikka --versio` näyttää 0.3.2, koska versiota ei nostettu. Korjaantuu v0.4.0:ssa.
 - Pohja on julkinen repo: handoveriin ei kirjoiteta yksityisten projektien tietoja.
 - Kirjaston tai uudelleenkäytettävän työnkulun rikkova muutos vaatii projekteilta tagin vaihdon (label `rikkova`).

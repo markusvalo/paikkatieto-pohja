@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 import types
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import parse_qs
+
+from paikka import julkaisu, lahteet
+from paikka.rakenne import lue_asetukset
 
 JUURI = Path(__file__).resolve().parents[1]
 
@@ -60,11 +64,22 @@ def test_qml_mittakaavarajat_ja_kenttaviitteet_ovat_jarkevia() -> None:
                     assert float(solmu.attrib[nimi]) > 0
 
 
+def test_pohjan_tasoluettelosta_syntyy_katalogi() -> None:
+    """Vienti lukee saman tasot.jsonin kuin lataa_tasot.py, joten esimerkki ei saa kaataa katalogia."""
+    katalogi = julkaisu.kokoa_katalogi(
+        {},
+        lue_asetukset(JUURI / "config" / "julkaisu.yaml"),
+        json.loads((JUURI / "qgis" / "tasot.json").read_text(encoding="utf-8")),
+        lahteet.lataa_rekisteri(JUURI / "config" / "lahteet.yaml"),
+    )
+    assert katalogi["wms"] == []
+
+
 def test_wms_lahde_koodaa_asetukset_qgisille() -> None:
     lataaja = _lataaja()
     lahde = parse_qs(
         lataaja._wms_lahde(
-            {"url": "https://example.org/ows?service=WMS", "layers": "tausta,rajat", "peittavyys": 0.5},
+            {"url": "https://example.org/ows?service=WMS", "wms_taso": "tausta,rajat", "peittavyys": 0.5},
             3879,
         )
     )
@@ -79,7 +94,7 @@ def test_wms_lataus_asettaa_peittavyyden_ja_ohittaa_tuplan(tmp_path: Path) -> No
     asetustiedosto = tmp_path / "tasot.json"
     asetustiedosto.write_text(
         '{"projektin_epsg":3879,"tasot":[{"nimi":"WMS","url":"https://example.org/ows",'
-        '"layers":"tausta","tyyppi":"wms","peittavyys":0.4}]}',
+        '"wms_taso":"tausta","tyyppi":"wms","peittavyys":0.4}]}',
         encoding="utf-8",
     )
     lisatyt = []
