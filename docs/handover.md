@@ -6,22 +6,23 @@
 >
 > Pohjasta luodussa projektissa tämä tiedosto korvataan heti projektin omalla tilalla.
 
-**Päivitetty:** 21.12.2026, #79 / docs/handover-v040 (milestone v0.4.0 valmis release-valmisteluun) · **main:** `d39cc08` (PR #78, 21.12.2026)
+**Päivitetty:** 29.12.2026, #81 / fix/merkisto-latin9 (merkistötarkistus) · **main:** `6140d01` (PR #80, 21.12.2026)
 
 ## Tila yhdellä silmäyksellä
 
 - **Uusin release:** v0.3.3 (21.12.2026): yhteinen tiedostolataus ja Gi*-permutaatiot usealle naapurustolle
   (PR #68, #69). Projektit kutsuvat kirjastoa ja uudelleenkäytettäviä työnkulkuja tagilla.
-- **Työn alla:** milestone v0.4.0 – Pilvijulkaisu (1 avoin: #25 release-valmistelu; 24 suljettua).
+- **Työn alla:** milestone v0.4.0 – Pilvijulkaisu (2 avointa: #81 ja viimeisenä #25 release-valmistelu).
 - Julkaistut milestonet v0.3.0, v0.3.1 ja v0.3.2 suljettu 16.12.2026 (0 avointa tehtävää).
 
 ## Keskeneräinen työ
 
 | Asia | Tila | Seuraava askel |
 |---|---|---|
+| #81 Merkistötarkistus ja ISO-8859-15 | Korjaus haarassa `fix/merkisto-latin9`, PR avataan | Ylläpitäjä yhdistää. Tarkistus tiukkenee: projektin ajo voi pysähtyä tekstiin, joka ennen meni läpi. |
 | #16 Arkkitehtuuridokumentin malli (Mermaid) | Yhdistetty PR #78 | `docs/arkkitehtuuri.md`: järjestelmä-, tietovirta-, julkaisu-, ER-, bucket- ja yhteysmalli; manuaalinen Mermaid-tarkistusohje. |
 | #24 QGIS: WMS-tasojen lataus ja tyylitestit | Yhdistetty PR #77 | WMS-lataus, peittävyys, tuplien esto, QML-rakennetestit ja esimerkkiohje. |
-| #25 Release-valmistelu v0.4.0 | Issue avoinna, v0.4.0 | Seuraava ja viimeinen tehtävä ennen ylläpitäjän tagia ja GitHub Releasea. |
+| #25 Release-valmistelu v0.4.0 | Issue avoinna, v0.4.0 | #81:n jälkeen viimeinen tehtävä ennen ylläpitäjän tagia ja GitHub Releasea. |
 | #59–#63 Auditoinnin löydökset | Yhdistetty PR:issä #71–#75 | – |
 | #66 / feat/lahteet-lataa-tiedosto | Yhdistetty PR #68 | – |
 | #67 / perf/tilastot-gi-useat | Yhdistetty PR #69 | – |
@@ -34,7 +35,7 @@
 
 ## Odottaa ylläpitäjää
 
-- Ei avoimia ylläpitäjän toimenpiteitä.
+- #81:n PR:n yhdistäminen.
 
 ## Ympäristö
 
@@ -46,6 +47,7 @@
 
 ## Viimeisimmät muutokset (uusin ensin, enintään 10)
 
+- 29.12.2026 #81: ISO-8859-15:nä luettu UTF-8 (`Ã€` = ä) tunnistetaan ja korjataan oikein; QGIS-skriptissä sama lista.
 - 21.12.2026 PR #78 yhdistetty: arkkitehtuuridokumentin malli (#16).
 - 21.12.2026 PR #77 yhdistetty: QGISin WMS-tuki ja tyylitestit (#24).
 - 21.12.2026 PR #76 yhdistetty: handover vastaavaan tilanteeseen (#61).
@@ -54,13 +56,10 @@
 - 21.12.2026 PR #73 yhdistetty: jäädytyksen kopioiden SHA-256-tarkistus (#62).
 - 21.12.2026 PR #72 yhdistetty: raakatiiviste sisältää attribuutit (#59).
 - 21.12.2026 PR #71 yhdistetty: pakollinen sarake hylkää tyhjän merkkijonon (#63).
-- 21.12.2026 PR #58 yhdistetty: Ponytail-tarkistukset ja Shortcut-yhteenveto (#70).
 - 21.12.2026 release v0.3.3 julkaistu (#66, #67).
-- 13.12.2026 PR #54: release-valmistelu v0.3.2.
-- 13.12.2026 PR #52: käyttöalueen poikkeus myös hakuun.
 
 ## Tiedossa olevat riskit ja huomiot
 
-- Milestonen avoimet asiat #16, #24 ja #25 ovat odottamassa; release-valmistelu #25 tehdään viimeisenä.
+- Milestonen avoimet asiat ovat #81 ja #25; release-valmistelu #25 tehdään viimeisenä.
 - Pohja on julkinen repo: handoveriin ei kirjoiteta yksityisten projektien tietoja.
 - Kirjaston tai uudelleenkäytettävän työnkulun rikkova muutos vaatii projekteilta tagin vaihdon (label `rikkova`).

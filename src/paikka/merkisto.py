@@ -20,7 +20,11 @@ import pandas as pd
 
 logger = logging.getLogger(__name__)
 
-# Tyypilliset merkit, kun UTF-8 on luettu Windows-1252:na (ä→Ã¤ jne.) tai tavu on hukattu.
+# Merkit, kun UTF-8 on luettu ISO-8859-15:nä (ä→Ã€, ü→ÃŒ) tai isot Ä, Ö ja Å ISO-8859-1/-15:nä
+# (toinen tavu jää ohjausmerkiksi). Windows-1252:na "Ã€" olisi À, joten ISO-8859-15 kokeillaan ensin.
+_MOJIBAKE_LATIN9: tuple[str, ...] = ("Ã€", "ÃŒ", "Ã\x84", "Ã\x96", "Ã\x85")
+
+# Tyypilliset merkit, kun UTF-8 on luettu Windows-1252:na (ä→Ã¤ jne.) tai ISO-8859-15:nä tai tavu on hukattu.
 MOJIBAKE_MERKIT: tuple[str, ...] = (
     "Ã¤",
     "Ã¶",
@@ -33,6 +37,7 @@ MOJIBAKE_MERKIT: tuple[str, ...] = (
     "â€“",
     "â€",
     "�",
+    *_MOJIBAKE_LATIN9,
 )
 
 # Kokeilujärjestys tuntemattomalle tiedostolle. latin-1 ei epäonnistu koskaan, joten se on viimeinen.
@@ -85,7 +90,10 @@ def korjaa_mojibake(teksti: str) -> str:
     """
     if not on_mojibake(teksti):
         return teksti
-    for vali in ("cp1252", "latin-1"):
+    valikoodaukset: tuple[str, ...] = ("cp1252", "latin-1")
+    if any(m in teksti for m in _MOJIBAKE_LATIN9):
+        valikoodaukset = ("iso8859-15", *valikoodaukset)
+    for vali in valikoodaukset:
         try:
             return teksti.encode(vali).decode("utf-8")
         except (UnicodeEncodeError, UnicodeDecodeError):

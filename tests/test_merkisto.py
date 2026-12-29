@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import ast
 import unicodedata
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from paikka import merkisto
 
@@ -13,6 +15,28 @@ def test_mojibake_tunnistus_ja_korjaus() -> None:
     assert rikki == "PÃ¤ijÃ¤nne"
     assert merkisto.on_mojibake(rikki)
     assert merkisto.korjaa_mojibake(rikki) == "Päijänne"
+
+
+@pytest.mark.parametrize("vaara_koodaus", ["iso8859-15", "latin-1", "cp1252"])
+@pytest.mark.parametrize(
+    "oikea", ["Päijänne", "Kääntöpaikka", "röykkä", "Müller", "Äänekoski", "Övrig", "Åbo", "Skogsbölevägen"]
+)
+def test_mojibake_eri_valikoodauksista(oikea: str, vaara_koodaus: str) -> None:
+    rikki = oikea.encode().decode(vaara_koodaus)
+    assert merkisto.on_mojibake(rikki)
+    assert merkisto.korjaa_mojibake(rikki) == oikea
+
+
+def test_qgis_skriptin_tunnusmerkit_vastaavat_kirjastoa() -> None:
+    # QGIS-skripti toimii ilman kirjastoa, joten sillä on oma kopio listasta.
+    skripti = Path(__file__).parents[1] / "qgis" / "processing" / "tarkista_aineisto.py"
+    puu = ast.parse(skripti.read_text(encoding="utf-8"))
+    lista = next(
+        ast.literal_eval(solmu.value)
+        for solmu in puu.body
+        if isinstance(solmu, ast.Assign) and getattr(solmu.targets[0], "id", None) == "MOJIBAKE"
+    )
+    assert set(lista) == set(merkisto.MOJIBAKE_MERKIT)
 
 
 def test_ehjaa_tekstia_ei_muuteta() -> None:
@@ -79,8 +103,6 @@ def test_csv_excel_fi_desimaalipilkku(tmp_path: Path) -> None:
 
 
 def test_tyhjenna_mojibake_kirjaa_lokiin() -> None:
-    import pytest
-
     df = pd.DataFrame({"nimi": ["Ã„ÃÃ„", "Ähtäri", None], "muu": ["MÃ¤ki", "a", "b"]}, index=[10, 11, 12])
     tulos, loki = merkisto.tyhjenna_mojibake(df, ["nimi"])
     assert tulos["nimi"].isna().tolist() == [True, False, True] and tulos["nimi"].iloc[1] == "Ähtäri"

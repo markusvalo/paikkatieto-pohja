@@ -16,7 +16,25 @@ from qgis.core import (
 )
 
 SALLITUT = {"EPSG:3879", "EPSG:3067", "EPSG:3035", "EPSG:4326", "EPSG:3857"}
-MOJIBAKE = ("Ã¤", "Ã¶", "Ã¥", "Ã„", "Ã–", "Ã…", "Ã©", "â€", "�")
+# Sama lista kuin paikka.merkisto.MOJIBAKE_MERKIT (testi varmistaa).
+MOJIBAKE = (
+    "Ã¤",
+    "Ã¶",
+    "Ã¥",
+    "Ã„",
+    "Ã–",
+    "Ã…",
+    "Ã©",
+    "Ã¼",
+    "â€“",
+    "â€",
+    "�",
+    "Ã€",
+    "ÃŒ",
+    "Ã\x84",
+    "Ã\x96",
+    "Ã\x85",
+)
 # GK25FIN: itäkoordinaatti alkaa kaistatunnuksella 25.
 GK25_ITA = (25_400_000, 25_600_000)
 NAYTA_ENINTAAN = 5
